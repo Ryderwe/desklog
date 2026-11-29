@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="桌面日志，一间存放日常、设计与技术文章的博客。">
+  <meta name="theme-color" content="#3e9697">
+  <title>桌面日志 · DESKLOG</title>
+  <link rel="stylesheet" href="./desktop.css">
+  <script type="module" src="./desktop.js"></script>
+</head>
+<body>
+  <main class="desktop" id="desktop" aria-label="桌面日志">
+    <nav class="shortcuts" id="shortcuts" aria-label="桌面快捷方式"></nav>
+    <section class="windows" id="windows" aria-label="应用窗口"></section>
+
+    <nav class="start-menu raised" id="start-menu" aria-label="开始菜单" hidden>
+      <div class="start-rail" aria-hidden="true"><strong>DeskLog</strong> OS</div>
+      <div class="start-items">
+        <button class="start-item" id="shutdown" type="button">
+          <span data-icon="exit" aria-hidden="true"></span> 关机…
+        </button>
+      </div>
+    </nav>
+
+    <footer class="taskbar" aria-label="任务栏">
+      <button class="start-button raised" id="start" type="button" aria-expanded="false" aria-controls="start-menu">
+        <span data-icon="start" aria-hidden="true"></span> 开始
+      </button>
+      <div class="running" id="running" aria-label="打开的窗口"></div>
+      <div class="tray">
+        <button id="volume" type="button" aria-label="桌面提示音" aria-pressed="true">
+          <span data-icon="sound" aria-hidden="true"></span>
+        </button>
+        <time id="clock"></time>
+      </div>
+    </footer>
+
+    <section class="shutdown-terminal" id="shutdown-terminal" aria-label="关机终端" tabindex="-1" hidden>
+      <pre id="shutdown-output" aria-hidden="true"><span></span><i></i></pre>
+      <div class="terminal-actions">
+        <button type="button" id="terminal-skip">跳过</button>
+        <button type="button" id="terminal-power" hidden>切断电源</button>
+      </div>
+    </section>
+
+    <div class="sr-only" id="announcement" role="status"></div>
+    <noscript>此博客需要 JavaScript 来打开文章和桌面窗口。</noscript>
+
+    <template id="window-template">
+      <section class="desk-window raised" aria-labelledby="">
+        <header class="titlebar">
+          <span class="titlebar-icon" aria-hidden="true"></span>
+          <h2 class="window-title"></h2>
+          <div class="window-buttons">
+            <button class="window-control raised" type="button" data-action="minimize" aria-label="最小化" title="最小化"><span></span></button>
+            <button class="window-control raised" type="button" data-action="maximize" aria-label="最大化" title="最大化"><span></span></button>
+            <button class="window-control raised" type="button" data-action="close" aria-label="关闭" title="关闭"><span></span></button>
+          </div>
+        </header>
+        <div class="window-body" tabindex="0"></div>
+        <footer class="statusbar" aria-hidden="true">
+          <span class="status-text"></span>
+          <span></span>
+          <span></span>
+          <span class="resize-cell"></span>
+        </footer>
+        <div class="resize-grip" aria-hidden="true"></div>
+      </section>
+    </template>
+  </main>
+</body>
+</html>

@@ -1,0 +1,204 @@
+#ui-app,
+.interface-wrapper,
+.scene-reading-link {
+    font-family: monospace;
+    font-size: 16px;
+    color: white;
+    font-weight: 400;
+}
+
+.bios-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    transition: opacity 200ms ease-in-out, transform 200ms ease-in-out;
+    letter-spacing: .05em;
+}
+
+.bios-overlay--started {
+    opacity: 0;
+    transform: scale(1.1);
+    pointer-events: none;
+}
+
+.bios-layout {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.bios-layout--fading { opacity: 0; }
+
+.bios-header { padding: 48px; display: flex; }
+.bios-header-info { margin-left: 64px; }
+.bios-body { flex: 1; padding: 0 48px; }
+.bios-footer { padding: 48px 48px 64px; }
+.bios-spacer { height: 16px; }
+.bios-green { color: lime; }
+.bios-blink-position { position: absolute; inset: 48px; }
+.bios-resources {
+    list-style: none;
+    padding-left: 32px;
+    padding-bottom: 32px;
+    color: inherit;
+}
+.bios-resources li {
+    display: flex;
+    white-space: nowrap;
+}
+.bios-resources li span:first-child { min-width: 32ch; }
+
+.loading::after {
+    display: inline-block;
+    width: 3ch;
+    animation: dotty steps(1, end) 1s infinite;
+    content: "";
+}
+@keyframes dotty {
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+}
+.blinking-cursor {
+    display: inline-block;
+    vertical-align: baseline;
+    background-color: #fff;
+    width: .8em;
+    height: .15em;
+    animation: .65s blink step-end infinite;
+}
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.bios-popup-container {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.bios-popup {
+    width: min(100%, 468px);
+    box-sizing: border-box;
+    padding: 24px;
+    border: 7px solid #fff;
+    background: #000;
+    line-height: 18px;
+}
+.bios-popup h1 { font: inherit; }
+.bios-start-prompt { display: flex; align-items: flex-end; gap: .7em; }
+.bios-start-button {
+    display: block;
+    margin: 16px auto 0;
+    padding: 8px;
+    color: #fff;
+    background: #000;
+    border: 4px solid #fff;
+    border-inline-width: 3px;
+    border-radius: 0;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+}
+.bios-start-button:hover,
+.bios-start-button:focus-visible {
+    color: #000;
+    background: #fff;
+}
+
+.reading-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    pointer-events: auto;
+}
+.reading-link:hover { color: #a4f3b1; }
+.reading-link:focus-visible,
+.icon-control-container:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.reading-link--bios {
+    position: absolute;
+    right: 48px;
+    bottom: 64px;
+    font-size: .8em;
+}
+.scene-reading-link {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 5px 8px;
+    background: #000;
+    font-size: 12px;
+}
+.icon-control-container { border: 0; border-radius: 0; }
+.icon-control-container img { pointer-events: none; }
+
+.scene-help {
+    position: absolute;
+    bottom: 64px;
+    display: flex;
+    align-items: flex-end;
+    padding: 4px 16px;
+    background: #000;
+    text-align: center;
+}
+.scene-help .blinking-cursor { margin: 0 4px 2px 8px; }
+
+@media (max-width: 768px) {
+    #ui-app, .interface-wrapper { font-size: 11px; }
+    .bios-header { padding: 16px; }
+    .bios-header-info { margin-left: 24px; }
+    .bios-body { padding-inline: 16px; }
+    .bios-resources { padding-left: 8px; padding-bottom: 16px; }
+    .bios-footer { padding: 16px 16px 32px; }
+    .bios-blink-position { inset: 16px; }
+    .bios-popup { border-width: 5px; }
+    .bios-popup h1, .bios-start-button { font-size: 14px; }
+    .bios-start-prompt { margin-top: 4px; }
+    .reading-link--bios { right: 16px; bottom: 32px; font-size: 12px; }
+    .scene-help { bottom: 66px; max-width: calc(100% - 60px); }
+    .scene-reading-link { right: 16px; bottom: 18px; }
+}
+
+@media (max-height: 620px) {
+    .bios-resources li:nth-child(n+5) { display: none; }
+}
+@media (max-height: 470px) {
+    .bios-resources { display: none; }
+    .bios-spacer { height: 8px; }
+    .bios-header { padding-block: 16px; }
+    .bios-footer { padding-block: 14px; }
+    .reading-link--bios { bottom: 14px; }
+}
+
+.icon-control-container {
+    display: grid;
+    place-items: center;
+    background: #000;
+    cursor: pointer;
+}
+
+.interface-wrapper {
+    position: absolute;
+    box-sizing: border-box;
+}
+.scene-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    width: max-content;
+}
+.scene-info-label {
+    box-sizing: border-box;
+    padding: 4px 16px;
+    background: #000;
+}
+.scene-info-controls {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151310">
+    <meta name="description" content="桌面日志，一台旧电脑里的中文博客。写数字手艺、工具、设计与日常观察。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="DESKLOG · 桌面日志">
+    <meta property="og:description" content="一台旧电脑里的中文博客。">
+    <link rel="icon" type="image/png" href="./favicon.png">
+    <title>DESKLOG · 桌面日志</title>
+    <style>
+      body { background: #151310; color: #f5efe5; margin: 0; }
+      #webgl { pointer-events: none; }
+      #css { cursor: pointer; }
+      #ui-app, #ui { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
+      #ui-app { position: relative; }
+      #ui { position: absolute; overflow: hidden; inset: 0; }
+      #ui-interactive { position: absolute; top: 0; left: 0; width: 256px; }
+      #monitor-videos { position: absolute; pointer-events: none; opacity: 0; inset: 0 auto auto 0; width: 0; height: 0; }
+      .bootstrap { position: fixed; inset: 0; z-index: 1000; display: grid; align-content: center; justify-items: start; padding: 8vw; background: #151310; font: 14px/1.65 ui-monospace, monospace; }
+      .bootstrap[hidden] { display: none; }
+      .bootstrap strong { margin-bottom: 12px; color: #e8d39a; letter-spacing: .12em; }
+      .bootstrap a { margin-top: 12px; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="css"></div>
+    <div id="webgl"></div>
+    <div id="overlay"></div>
+    <div id="ui-interactive"></div>
+    <div id="ui"></div>
+    <section id="bootstrap" class="bootstrap" aria-label="桌面日志入口">
+      <strong>DESKLOG / 桌面日志</strong>
+      <p id="bootstrap-status" role="status">正在启动电脑…</p>
+      <noscript>请启用 JavaScript 来打开桌面和文章。</noscript>
+      <a href="./desktop/">直接阅读博客</a>
+    </section>
+    <div id="monitor-videos" aria-hidden="true">
+      <video id="video-1" muted loop autoplay playsinline width="0" height="0" src="./textures/monitor/video/base-static.mp4"></video>
+      <video id="video-2" muted loop autoplay playsinline width="0" height="0" src="./textures/monitor/video/static-texture-layer.mp4"></video>
+    </div>
+    <script type="module" src="/src/script.ts"></script>
+  </body>
+</html>
