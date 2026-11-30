@@ -1,7 +1,9 @@
 import { makeIcon } from './icons.js';
-import { posts } from './posts.js';
 
+const posts = JSON.parse(document.querySelector('#desklog-posts').textContent);
+const siteTitle = document.title;
 const desktop = document.querySelector('#desktop');
+const siteName = desktop.getAttribute('aria-label');
 const windows = document.querySelector('#windows');
 const running = document.querySelector('#running');
 const start = document.querySelector('#start');
@@ -20,12 +22,14 @@ const embedded = window.parent !== window && new URLSearchParams(location.search
 desktop.classList.toggle('embedded', embedded);
 
 const layouts = {
-  home: { name: '桌面日志', icon: 'desktop', left: .044, top: .028, width: .922, height: .82 },
+  home: { name: siteName, icon: 'desktop', left: .044, top: .028, width: .922, height: .82 },
   files: { name: '文章归档', icon: 'folder', left: .112, top: .071, width: .80, height: .74 },
   read: { name: '阅读器', icon: 'text', left: .135, top: .097, width: .78, height: .77 },
-  about: { name: '关于桌面日志', icon: 'about', left: .16, top: .13, width: .68, height: .66 },
+  about: { name: '关于' + siteName, icon: 'about', left: .16, top: .13, width: .68, height: .66 },
 };
 const applications = new Map();
+const postIndex = new Map(posts.map(post => [post.slug, post]));
+const articleBodies = new Map();
 const categoryNames = [...new Set(posts.map(post => post.category))];
 const articleRoute = post => '#article/' + encodeURIComponent(post.slug);
 const categoryRoute = category => '#categories/' + encodeURIComponent(category);
@@ -260,11 +264,11 @@ function esc(value) {
 
 function renderHome() {
   return [
-    '桌面日志 - DESKLOG',
-    '桌面日志',
+    siteTitle,
+    siteName,
     `<div class="landing">
       <h1>Desktop Log</h1>
-      <p>桌面日志 · 个人博客</p>
+      <p>${esc(siteName)} · 个人博客</p>
       <nav aria-label="博客导航">
         <a href="${latestRoute}">最新文章</a>
         <a href="#archive">文章归档</a>
@@ -287,7 +291,7 @@ function renderFiles(group, category) {
     headline + ' - 文件浏览器',
     `${listing.length} 篇文章`,
     `<div class="pane">
-      <nav aria-label="导航"><a href="#home">桌面日志</a><a href="#archive">全部文章</a><a href="#categories">分类索引</a></nav>
+      <nav aria-label="导航"><a href="#home">${esc(siteName)}</a><a href="#archive">全部文章</a><a href="#categories">分类索引</a></nav>
       <h1>${esc(headline)}</h1>
       ${categoryTabs}
       ${listing.length ? `<div class="file-list">
@@ -311,10 +315,6 @@ function renderArticle(post) {
     ];
   }
 
-  const body = post.body.map(section => `
-    ${section.heading ? `<h2>${esc(section.heading)}</h2>` : ''}
-    ${section.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
-  `).join('');
   return [
     post.file + ' - 阅读器',
     `${post.minutes} 分钟阅读`,
@@ -323,7 +323,7 @@ function renderArticle(post) {
       <h1>${esc(post.title)}</h1>
       <p class="byline"><time datetime="${esc(post.date)}">${esc(post.date)}</time> · ${post.minutes} 分钟阅读</p>
       <section class="log-copy">
-        ${body}
+        <div class="post-body"></div>
         <footer class="reader-footer">
           <button type="button" data-share="${esc(post.slug)}" class="text-button">复制文章链接</button>
           <input type="url" class="share-fallback" aria-label="文章链接" readonly hidden>
@@ -333,29 +333,79 @@ function renderArticle(post) {
   ];
 }
 
+async function readArticle(post) {
+  if (articleBodies.has(post.slug)) return articleBodies.get(post.slug);
+  const articleUrl = new URL(post.permalink, location.origin);
+  const response = await fetch(articleUrl, { mode: 'same-origin' });
+  if (!response.ok) throw new Error('文章加载失败');
+
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const source = page.querySelector('#post-body');
+  if (!source) throw new Error('找不到文章正文');
+
+  for (const element of source.querySelectorAll('[href], [src]')) {
+    for (const attribute of ['href', 'src']) {
+      const value = element.getAttribute(attribute);
+      if (value && !value.startsWith('#')) {
+        element.setAttribute(attribute, new URL(value, response.url || articleUrl).href);
+      }
+    }
+    if (embedded && element.matches('a[href]:not([href^="#"])')) {
+      element.target = '_blank';
+      element.relList.add('noopener', 'noreferrer');
+    }
+  }
+  const content = document.createDocumentFragment();
+  content.append(...source.childNodes);
+  articleBodies.set(post.slug, content);
+  return content;
+}
+
+async function populateArticle(target, post) {
+  const loading = document.createElement('p');
+  loading.setAttribute('role', 'status');
+  loading.textContent = '正在读取文章…';
+  target.setAttribute('aria-busy', 'true');
+  target.replaceChildren(loading);
+
+  try {
+    const content = await readArticle(post);
+    if (target.isConnected) target.replaceChildren(content.cloneNode(true));
+  } catch {
+    if (target.isConnected) {
+      target.innerHTML = `<p role="status">文章暂时无法加载。</p>
+        <button type="button" class="text-button" data-retry>重试</button>
+        <a href="${esc(post.permalink)}"${embedded ? ' target="_blank" rel="noopener noreferrer"' : ''}>打开文章页面</a>`;
+      target.querySelector('[data-retry]').addEventListener('click', () => populateArticle(target, post));
+    }
+  } finally {
+    target.removeAttribute('aria-busy');
+  }
+}
+
 function renderAbout(isCredits) {
   if (isCredits) {
     return [
       '制作说明.txt - 阅读器',
       '制作说明',
       `<article class="pane">
-        <nav><a href="#home">桌面日志</a><a href="#about">关于这里</a></nav>
+        <nav><a href="#home">${esc(siteName)}</a><a href="#about">关于这里</a></nav>
         <h1>制作说明</h1>
         <div class="log-copy">
-          <p>电脑与桌面交互的设计参考来自 Henry Heffernan 的作品集。这个站点的桌面窗口、像素图标和博客内容为桌面日志制作。</p>
+          <p>电脑与桌面交互的设计参考来自 Henry Heffernan 的作品集。这个站点的桌面窗口、像素图标和博客内容为${esc(siteName)}制作。</p>
           <p><a href="https://henryheffernan.com/" target="_blank" rel="noopener noreferrer">查看参考网站</a></p>
         </div>
       </article>`,
     ];
   }
   return [
-    '关于桌面日志',
+    '关于' + siteName,
     'README.txt',
     `<article class="pane">
-      <nav><a href="#home">桌面日志</a><a href="#archive">文章归档</a></nav>
+      <nav><a href="#home">${esc(siteName)}</a><a href="#archive">文章归档</a></nav>
       <h1>关于这里</h1>
       <div class="log-copy">
-        <p>桌面日志是一间存放日常、设计与技术文章的博客。你可以在归档中打开一篇文章，从分类索引里按主题浏览，或从阅读器复制文章链接。</p>
+        <p>${esc(siteName)}是一间存放日常、设计与技术文章的博客。你可以在归档中打开一篇文章，从分类索引里按主题浏览，或从阅读器复制文章链接。</p>
         <p><a href="#credits">制作说明</a></p>
       </div>
     </article>`,
@@ -368,7 +418,7 @@ function populateIcons(container) {
   }
 }
 
-function showPage(id, route, render, moveFocus) {
+function showPage(id, route, render, moveFocus, onMount) {
   const app = applications.get(id) ?? makeWindow(id);
   if (app.route !== route) {
     const [title, status, markup] = render();
@@ -378,11 +428,12 @@ function showPage(id, route, render, moveFocus) {
     app.body.scrollTop = 0;
     app.route = route;
     populateIcons(app.body);
+    if (onMount) onMount(app.body);
   }
   showWindow(app, moveFocus);
   if (!embedded) {
     const pageTitle = app.body.querySelector('h1')?.textContent;
-    document.title = id === 'home' ? '桌面日志 · DESKLOG' : pageTitle + ' · 桌面日志';
+    document.title = id === 'home' ? siteTitle : pageTitle + ' · ' + siteName;
   }
 }
 
@@ -397,7 +448,10 @@ function routeTo(hash, moveFocus) {
   if (page === 'archive' || page === 'categories') {
     showPage('files', hash, () => renderFiles(page, value), moveFocus);
   } else if (page === 'article') {
-    showPage('read', hash, () => renderArticle(posts.find(post => post.slug === value)), moveFocus);
+    const post = postIndex.get(value);
+    showPage('read', hash, () => renderArticle(post), moveFocus, post && (body => {
+      void populateArticle(body.querySelector('.post-body'), post);
+    }));
   } else if (page === 'about' || page === 'credits') {
     showPage('about', hash, () => renderAbout(page === 'credits'), moveFocus);
   } else {
@@ -497,7 +551,7 @@ async function startShutdown() {
 }
 
 const launchers = [
-  ['#home', 'desktop', '桌面日志'],
+  ['#home', 'desktop', siteName],
   ['#archive', 'folder', '文章归档'],
   [latestRoute, 'terminal', '最新文章'],
   ['#categories', 'letter', '分类索引'],
@@ -547,6 +601,18 @@ desktop.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  const article = link.closest('.post-body');
+  if (article) {
+    let fragment = link.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // Try the original fragment when it contains incomplete URL escapes.
+    }
+    const target = fragment ? article.querySelector('#' + CSS.escape(fragment)) : article;
+    target?.scrollIntoView({ block: 'nearest' });
+    return;
+  }
   toggleMenu(false);
   const keyboardOrTouch = event.detail === 0 || event.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches;
   if (link.classList.contains('shortcut') && !keyboardOrTouch && event.detail === 1) {
@@ -560,8 +626,9 @@ desktop.addEventListener('click', event => {
 desktop.addEventListener('click', async event => {
   const button = event.target.closest('[data-share]');
   if (!button) return;
-  const url = new URL('./', location.href);
-  url.searchParams.set('post', button.dataset.share);
+  const post = postIndex.get(button.dataset.share);
+  if (!post) return;
+  const url = new URL(post.permalink, location.origin);
   try {
     await navigator.clipboard.writeText(url.href);
     announce('已复制文章链接');

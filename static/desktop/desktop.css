@@ -239,7 +239,14 @@ button.raised:active, button.raised[aria-pressed="true"], .start-button[aria-exp
 .pane p { margin: .8em 0; }
 .pane .byline { margin-top: 0; color: #444; font: 13px/1.5 var(--mono); }
 .log-copy { font: 17px/1.95 var(--serif); }
-.log-copy > p { margin: .85em 0; }
+.log-copy > p, .post-body > p { margin: .85em 0; }
+.post-body { overflow-wrap: anywhere; }
+.post-body img { max-width: 100%; height: auto; }
+.post-body pre { overflow: auto; padding: .8em; font: .82em/1.6 var(--mono); }
+.post-body blockquote { margin: .85em 0; padding-left: .85em; border-left: 2px solid #b5b5b5; }
+.post-body table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.post-body :is(th, td) { padding: .25em .55em; border: 1px solid #b5b5b5; }
+.post-body [data-retry] { margin-right: .75em; font-size: inherit; }
 .reader-footer { margin-top: 2.4em; padding-top: .9em; border-top: 1px solid #b5b5b5; font-size: .83em; }
 .text-button {
   border: 0;

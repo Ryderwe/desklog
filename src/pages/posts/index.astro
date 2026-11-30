@@ -1,0 +1,62 @@
+---
+import { getPosts } from '../../lib/posts';
+import { withBase } from '../../lib/paths';
+import { theme } from '../../theme.config';
+import '../../styles/post.css';
+
+const posts = await getPosts();
+const title = `文章归档 · ${theme.title}`;
+const canonical = Astro.site ? new URL(withBase('posts/'), Astro.site) : undefined;
+---
+<!doctype html>
+<html lang={theme.language}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#183461">
+        <title>{title}</title>
+        <meta name="description" content={theme.description}>
+        <link rel="canonical" href={canonical}>
+        <link rel="icon" type="image/png" href={withBase('favicon.png')}>
+        <link rel="alternate" type="application/rss+xml" title={theme.title} href={withBase('rss.xml')}>
+    </head>
+    <body class="reader-page">
+        <main class="reader-window">
+            <div class="reader-titlebar">
+                <a href={withBase()}>{theme.brand} <span>{theme.name}</span></a>
+            </div>
+            <nav class="reader-toolbar" aria-label="博客导航">
+                <a href={withBase()}><span aria-hidden="true">←</span> 3D 首页</a>
+                <a href={withBase('desktop/#archive')}>桌面模式 <span aria-hidden="true">↗</span></a>
+                <a href={withBase('rss.xml')}>RSS</a>
+            </nav>
+            <div class="reader-article">
+                <header class="reader-heading">
+                    <h1>文章归档</h1>
+                    <p class="reader-summary">{theme.description}</p>
+                </header>
+                {posts.length ? (
+                    <ul class="archive">
+                        {posts.map(post => (
+                            <li>
+                                <div class="reader-meta">
+                                    <time datetime={post.date}>{post.date}</time>
+                                    <span>{post.category}</span>
+                                </div>
+                                <h2><a href={post.permalink}>{post.title}</a></h2>
+                                <p>{post.excerpt}</p>
+                            </li>
+                        ))}
+                    </ul>
+                ) : <p>还没有发布文章。</p>}
+            </div>
+        </main>
+    </body>
+</html>
+
+<style>
+    .archive { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+    .archive li { padding: 1.1rem 0; border-bottom: 1px solid #c4c9cb; }
+    .archive h2 { margin: .25rem 0; font-size: 1.28rem; }
+    .archive p { margin: .35rem 0 0; line-height: 1.65; }
+</style>

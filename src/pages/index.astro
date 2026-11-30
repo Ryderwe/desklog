@@ -1,16 +1,23 @@
+---
+import { theme } from '../theme.config';
+import { withBase } from '../lib/paths';
+const canonical = Astro.site ? new URL(withBase(), Astro.site) : undefined;
+---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={theme.language}>
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#151310">
-    <meta name="description" content="桌面日志，一台旧电脑里的中文博客。写数字手艺、工具、设计与日常观察。">
+    <meta name="description" content={theme.description}>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="DESKLOG · 桌面日志">
-    <meta property="og:description" content="一台旧电脑里的中文博客。">
-    <link rel="icon" type="image/png" href="./favicon.png">
-    <title>DESKLOG · 桌面日志</title>
-    <style>
+    <meta property="og:title" content={theme.title}>
+    <meta property="og:description" content={theme.description}>
+    <link rel="icon" type="image/png" href={withBase("favicon.png")}>
+    <title>{theme.title}</title>
+    <link rel="canonical" href={canonical}>
+    <link rel="alternate" type="application/rss+xml" title={theme.title} href={withBase("rss.xml")}>
+    <style is:global>
       body { background: #151310; color: #f5efe5; margin: 0; }
       #webgl { pointer-events: none; }
       #css { cursor: pointer; }
@@ -31,16 +38,16 @@
     <div id="overlay"></div>
     <div id="ui-interactive"></div>
     <div id="ui"></div>
-    <section id="bootstrap" class="bootstrap" aria-label="桌面日志入口">
-      <strong>DESKLOG / 桌面日志</strong>
+    <section id="bootstrap" class="bootstrap" aria-label={theme.name + "入口"}>
+      <strong>{theme.brand} / {theme.name}</strong>
       <p id="bootstrap-status" role="status">正在启动电脑…</p>
-      <noscript>请启用 JavaScript 来打开桌面和文章。</noscript>
-      <a href="./desktop/">直接阅读博客</a>
+      <noscript>启用 JavaScript 可以进入 3D 桌面。</noscript>
+      <a href={withBase("posts/")}>直接阅读博客</a>
     </section>
     <div id="monitor-videos" aria-hidden="true">
-      <video id="video-1" muted loop autoplay playsinline width="0" height="0" src="./textures/monitor/video/base-static.mp4"></video>
-      <video id="video-2" muted loop autoplay playsinline width="0" height="0" src="./textures/monitor/video/static-texture-layer.mp4"></video>
+      <video id="video-1" muted loop autoplay playsinline width="0" height="0" src={withBase("textures/monitor/video/base-static.mp4")}></video>
+      <video id="video-2" muted loop autoplay playsinline width="0" height="0" src={withBase("textures/monitor/video/static-texture-layer.mp4")}></video>
     </div>
-    <script type="module" src="/src/script.ts"></script>
+    <script>import "../script";</script>
   </body>
 </html>

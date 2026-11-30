@@ -4,6 +4,7 @@ import LoadingScreen from './components/LoadingScreen';
 import HelpPrompt from './components/HelpPrompt';
 import InterfaceUI from './components/InterfaceUI';
 import eventBus from './EventBus';
+import { withBase } from '../../lib/paths';
 import './style.css';
 
 const App = () => {
@@ -31,7 +32,7 @@ const App = () => {
             {!loading && <HelpPrompt />}
             <LoadingScreen />
             {!loading && !monitorActive && (
-                <a className="reading-link scene-reading-link" data-no-scene href="./desktop/">
+                <a className="reading-link scene-reading-link" data-no-scene href={withBase('posts/')}>
                     直接阅读博客 <span aria-hidden="true">↗</span>
                 </a>
             )}

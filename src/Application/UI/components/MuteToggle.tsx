@@ -2,8 +2,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import UIEventBus from '../EventBus';
 import { Easing } from '../Animation';
+import { withBase } from '../../../lib/paths';
 
-const icons = import.meta.env.BASE_URL + 'textures/UI/';
+const icons = withBase('textures/UI/');
 
 const MuteToggle: React.FC<{ visible: boolean; muted: boolean }> = ({ visible, muted }) => {
     return (

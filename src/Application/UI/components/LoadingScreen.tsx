@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import eventBus from '../EventBus';
+import { withBase } from '../../../lib/paths';
 
 interface LoadedSource {
     sourceName: string;
@@ -105,7 +106,7 @@ const LoadingScreen: React.FC = () => {
                 </div>
             )}
             {!started && (
-                <a className="reading-link reading-link--bios" data-no-scene href="./desktop/">
+                <a className="reading-link reading-link--bios" data-no-scene href={withBase('posts/')}>
                     直接阅读博客 <span aria-hidden="true">↗</span>
                 </a>
             )}

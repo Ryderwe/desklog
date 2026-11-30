@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import { getPosts } from '../../lib/posts';
+import { withBase } from '../../lib/paths';
+import { theme } from '../../theme.config';
+import '../../styles/post.css';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    return posts.map(post => ({
+        params: { slug: post.slug },
+        props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post.entry);
+const title = `${post.title} · ${theme.title}`;
+const canonical = Astro.site ? new URL(post.permalink, Astro.site).href : post.permalink;
+const desktop = `${withBase('desktop/')}?post=${encodeURIComponent(post.slug)}`;
+---
+<!doctype html>
+<html lang={theme.language}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#183461">
+        <title>{title}</title>
+        <meta name="description" content={post.excerpt}>
+        <link rel="canonical" href={canonical}>
+        <link rel="icon" type="image/png" href={withBase('favicon.png')}>
+        <link rel="alternate" type="application/rss+xml" title={theme.title} href={withBase('rss.xml')}>
+        <meta property="og:type" content="article">
+        <meta property="og:title" content={title}>
+        <meta property="og:description" content={post.excerpt}>
+        <meta property="og:url" content={canonical}>
+        <meta property="og:site_name" content={theme.title}>
+        <meta property="og:locale" content={theme.language.replace('-', '_')}>
+    </head>
+    <body class="reader-page">
+        <main class="reader-window">
+            <div class="reader-titlebar">
+                <a href={withBase('')} aria-label={`${theme.title}首页`}>{theme.brand} <span>{theme.name}</span></a>
+            </div>
+            <nav class="reader-toolbar" aria-label="文章导航">
+                <a href={withBase('posts/')}><span aria-hidden="true">←</span> 文章档案</a>
+                <a href={desktop}>在博客桌面打开 <span aria-hidden="true">↗</span></a>
+            </nav>
+            <article class="reader-article">
+                <header class="reader-heading">
+                    <p class="reader-meta">
+                        <span>{post.category}</span>
+                        <time datetime={post.date}>{post.date}</time>
+                        <span>{post.minutes} 分钟阅读</span>
+                    </p>
+                    <h1>{post.title}</h1>
+                    <p class="reader-summary">{post.excerpt}</p>
+                </header>
+                <div id="post-body"><Content /></div>
+            </article>
+        </main>
+    </body>
+</html>

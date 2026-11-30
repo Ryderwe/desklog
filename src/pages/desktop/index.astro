@@ -1,16 +1,29 @@
+---
+import { withBase } from '../../lib/paths';
+import { getPosts } from '../../lib/posts';
+import { theme } from '../../theme.config';
+
+const posts = (await getPosts()).map(({ slug, title, excerpt, date, category, file, minutes, permalink }) =>
+  ({ slug, title, excerpt, date, category, file, minutes, permalink })
+);
+const postIndex = JSON.stringify(posts).replace(/</g, '\\u003c');
+---
+
 <!doctype html>
-<html lang="zh-CN">
+<html lang={theme.language}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="桌面日志，一间存放日常、设计与技术文章的博客。">
+  <meta name="description" content={theme.description}>
   <meta name="theme-color" content="#3e9697">
-  <title>桌面日志 · DESKLOG</title>
-  <link rel="stylesheet" href="./desktop.css">
-  <script type="module" src="./desktop.js"></script>
+  <title>{theme.title}</title>
+  <link rel="icon" type="image/png" href={withBase('favicon.png')}>
+  <link rel="stylesheet" href={withBase('desktop/desktop.css')}>
+  <script is:inline type="module" src={withBase('desktop/desktop.js')}></script>
 </head>
 <body>
-  <main class="desktop" id="desktop" aria-label="桌面日志">
+  <script is:inline id="desklog-posts" type="application/json" set:html={postIndex}></script>
+  <main class="desktop" id="desktop" aria-label={theme.name}>
     <nav class="shortcuts" id="shortcuts" aria-label="桌面快捷方式"></nav>
     <section class="windows" id="windows" aria-label="应用窗口"></section>
 
@@ -45,7 +58,7 @@
     </section>
 
     <div class="sr-only" id="announcement" role="status"></div>
-    <noscript>此博客需要 JavaScript 来打开文章和桌面窗口。</noscript>
+    <noscript><p>桌面需要 JavaScript。<a href={withBase('/posts/')}>打开文章归档</a></p></noscript>
 
     <template id="window-template">
       <section class="desk-window raised" aria-labelledby="">
