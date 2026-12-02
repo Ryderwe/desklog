@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import UIEventBus from '../EventBus';
 import FreeCamToggle from './FreeCamToggle';
 import MuteToggle from './MuteToggle';
+import { theme } from '../../../theme.config';
 
 interface InfoOverlayProps {
     visible: boolean;
@@ -9,7 +10,7 @@ interface InfoOverlayProps {
 }
 
 const NAME_TEXT = 'DESKLOG';
-const TITLE_TEXT = '桌面日志 / PERSONAL BLOG';
+const TITLE_TEXT = `${theme.name} / PERSONAL BLOG`;
 const currentTime = () => new Date().toLocaleTimeString('zh-CN', { hour12: false });
 
 const InfoOverlay: React.FC<InfoOverlayProps> = ({ visible, muted }) => {

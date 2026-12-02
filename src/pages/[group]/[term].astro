@@ -1,0 +1,26 @@
+---
+import PostList from '../../components/PostList.astro';
+import ReaderShell from '../../components/ReaderShell.astro';
+import { getPosts } from '../../lib/posts';
+import { tagSlug } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    const groups = [
+        { route: 'tags', label: '标签', values: post => post.tags },
+        { route: 'categories', label: '分类', values: post => [post.category] },
+    ];
+    return groups.flatMap(({ route, label, values }) => {
+        const terms = [...new Set(posts.flatMap(values))];
+        return terms.map(term => ({
+            params: { group: route, term: tagSlug(term) },
+            props: { title: `${label} · ${term}`, posts: posts.filter(post => values(post).includes(term)) },
+        }));
+    });
+}
+const { title, posts } = Astro.props;
+---
+<ReaderShell title={title} path={`${Astro.params.group}/${encodeURIComponent(Astro.params.term ?? '')}/`}>
+    <header class="reader-heading"><h1>{title}</h1></header>
+    <PostList posts={posts} />
+</ReaderShell>

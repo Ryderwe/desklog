@@ -1,0 +1,42 @@
+---
+import PostList from '../../components/PostList.astro';
+import ReaderShell from '../../components/ReaderShell.astro';
+import { getPosts } from '../../lib/posts';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    const years = [...new Set(posts.map(post => post.date.slice(0, 4)))];
+    const months = [...new Set(posts.map(post => post.date.slice(0, 7)))];
+    const periods = [...years, ...months];
+    return [
+        { params: { period: undefined }, props: { posts, years } },
+        ...periods.map(period => ({
+            params: { period: period.replace('-', '/') },
+            props: {
+                posts: posts.filter(post => post.date.startsWith(period)),
+                years: [],
+            },
+        })),
+    ];
+}
+
+const { posts, years } = Astro.props;
+const period = Astro.params.period;
+const title = period ? `归档 · ${period}` : '归档';
+const months = [...new Set(posts.map(post => post.date.slice(0, 7)))];
+---
+<ReaderShell title={title} path={period ? `archives/${period}/` : 'archives/'}>
+    <header class="reader-heading"><h1>{title}</h1></header>
+    {years.length > 0 && <nav class="periods" aria-label="按年份查看">
+        {years.map(year => <a href={withBase(`archives/${year}/`)}>{year} 年</a>)}
+    </nav>}
+    {!years.length && period?.length === 4 && <nav class="periods" aria-label="按月份查看">
+        {months.map(month => <a href={withBase(`archives/${month.replace('-', '/')}/`)}>{month.slice(-2)} 月</a>)}
+    </nav>}
+    <PostList posts={posts} />
+</ReaderShell>
+<style>
+    .periods { display: flex; flex-wrap: wrap; gap: .8em; }
+    .periods a { color: var(--reader-link); }
+</style>

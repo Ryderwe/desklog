@@ -266,6 +266,23 @@ button.raised:active, button.raised[aria-pressed="true"], .start-button[aria-exp
 }
 .section-links { margin: 10px 0 18px; }
 .section-links a[aria-current="page"] { color: #171717; font-weight: 700; }
+.file-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; }
+.file-search input {
+  width: min(100%, 290px);
+  padding: 4px 6px;
+  border: 1px solid #777;
+  border-right-color: #e7e7e7;
+  border-bottom-color: #e7e7e7;
+  border-radius: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.article-tag { font-size: .92em; overflow-wrap: anywhere; }
+.post-comments { margin-top: 18px; border-top: 1px solid #b5b5b5; padding-top: 8px; }
+.post-comments summary { cursor: pointer; width: fit-content; color: #0000e3; text-decoration: underline; }
+.post-comments desklog-comments { display: block; margin-top: 12px; }
+.site-sections { display: flex; flex-wrap: wrap; gap: 8px 15px; font: 14px/1.6 var(--chrome); }
 .file-list { border: 1px solid #9c9c9f; margin: 10px 0 0; }
 .file-head, .file-row {
   display: grid;

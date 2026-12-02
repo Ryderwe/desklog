@@ -13,8 +13,8 @@ export const GET: APIRoute = async ({ site, url }) => rss({
     items: (await getPosts()).map(post => ({
         title: post.title,
         description: post.excerpt,
-        pubDate: new Date(post.date),
-        categories: [post.category],
+        pubDate: new Date(post.publishedAt ?? `${post.date}T00:00:00+08:00`),
+        categories: [post.category, ...post.tags],
         link: post.permalink,
     })),
 });

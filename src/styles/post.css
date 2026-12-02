@@ -131,6 +131,17 @@
     height: auto;
 }
 
+.reader-article #post-body :is(.img-row, .image-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.reader-article #post-body :is(.img-row, .image-row) > * {
+    flex: 1 1 min(100%, 12rem);
+    min-width: 0;
+}
+
 .reader-article #post-body figure {
     margin-inline: 0;
 }
@@ -175,7 +186,9 @@
 }
 
 .reader-article #post-body table {
+    display: block;
     width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     font-size: .92em;
 }

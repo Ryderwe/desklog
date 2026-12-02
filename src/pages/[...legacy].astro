@@ -1,0 +1,39 @@
+---
+import { withBase } from '../lib/paths';
+import { getPosts } from '../lib/posts';
+import { tagSlug } from '../lib/taxonomy';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    const listings = new Map<string, number>([['', posts.length], ['posts/', posts.length], ['archives/', posts.length]]);
+    const counts = new Map<string, number>();
+    for (const post of posts) {
+        for (const listing of [
+            `archives/${post.date.slice(0, 4)}/`,
+            `archives/${post.date.slice(0, 7).replace('-', '/')}/`,
+            `categories/${tagSlug(post.category)}/`,
+            ...post.tags.map(tag => `tags/${tagSlug(tag)}/`),
+        ]) {
+            counts.set(listing, (counts.get(listing) ?? 0) + 1);
+        }
+    }
+    return [...listings, ...counts].flatMap(([listing, count]) =>
+        Array.from({ length: Math.max(0, Math.ceil(count / 10) - 1) }, (_, index) => ({
+            params: { legacy: `${listing}page/${index + 2}` },
+            props: { destination: listing || 'posts/' },
+        })),
+    );
+}
+
+const target = withBase(Astro.props.destination);
+---
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="refresh" content={`0;url=${target}`}>
+        <link rel="canonical" href={target}>
+        <title>文章索引 · 月明星稀</title>
+    </head>
+    <body><a href={target}>打开文章索引</a></body>
+</html>

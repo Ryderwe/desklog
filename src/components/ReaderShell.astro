@@ -1,0 +1,54 @@
+---
+import { withBase } from '../lib/paths';
+import { theme } from '../theme.config';
+import OfflineReader from './OfflineReader.astro';
+import '../styles/post.css';
+
+const {
+    title, description = theme.description,
+    path, navigation = true,
+} = Astro.props;
+const pageTitle = `${title} · ${theme.name}`;
+const canonical = new URL(withBase(path), Astro.site ?? Astro.url.origin);
+const menu = [
+    ['posts/', '文章'], ['moments/', '朋友圈'], ['tags/', '标签'], ['archives/', '归档'],
+    ['projects/', '作品'], ['friends/', '友链'], ['guestbook/', '留言'], ['about/', '关于'],
+];
+---
+<!doctype html>
+<html lang={theme.language}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#183461">
+        <meta name="description" content={description}>
+        <title>{pageTitle}</title>
+        <link rel="canonical" href={canonical}>
+        <link rel="icon" href={withBase('images/logo.svg')} type="image/svg+xml">
+        <link rel="apple-touch-icon" href={withBase('images/apple-touch-icon.png')}>
+        <link rel="manifest" href={withBase('manifest.json')}>
+        <link rel="alternate" type="application/atom+xml" title={theme.name} href={withBase('atom.xml')}>
+        <link rel="alternate" type="application/rss+xml" title={theme.name} href={withBase('rss.xml')}>
+        <slot name="head" />
+    </head>
+    <body class="reader-page">
+        <main class="reader-window">
+            <div class="reader-titlebar">
+                <a href={withBase()}><img src={withBase('images/logo.svg')} alt="" width="18" height="18"><span>{theme.name}</span></a>
+            </div>
+            {navigation && <nav class="reader-toolbar" aria-label="博客导航">
+                {menu.map(([href, label]) => <a href={withBase(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+                <a href={withBase('desktop/')}>桌面模式</a>
+            </nav>}
+            <div class="reader-article">
+                <slot />
+            </div>
+        </main>
+        <OfflineReader />
+    </body>
+</html>
+
+<style>
+    .reader-titlebar a { display: inline-flex; align-items: center; }
+    .reader-toolbar a[aria-current='page'] { font-weight: 700; }
+</style>

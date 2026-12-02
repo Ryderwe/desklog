@@ -1,0 +1,76 @@
+---
+import type { Post } from '../lib/posts';
+import { withBase } from '../lib/paths';
+const { posts, summaries = false, searchable = false } = Astro.props as {
+    posts: Post[];
+    summaries?: boolean;
+    searchable?: boolean;
+};
+---
+{searchable && <form class="archive-search" role="search" data-index={withBase('search.json')}>
+    <label for="post-search">搜索文章</label>
+    <input id="post-search" type="search" placeholder="标题、标签或正文" autocomplete="off" disabled>
+    <p class="result-count" role="status"></p>
+</form>}
+{posts.length ? (
+    <ul class="archive">
+        {posts.map(post => (
+            <li data-slug={post.slug} data-filter={[post.title, post.excerpt, post.category, ...post.tags].join(' ')}>
+                <div class="reader-meta">
+                    <time datetime={post.date}>{post.date}</time>
+                    <span>{post.category}</span>
+                </div>
+                <h2><a href={post.permalink}>{post.title}</a></h2>
+                {summaries && <p>{post.excerpt}</p>}
+            </li>
+        ))}
+    </ul>
+) : <p>还没有发布文章。</p>}
+
+<script>
+    const form = document.querySelector<HTMLFormElement>('.archive-search');
+    const input = form?.querySelector<HTMLInputElement>('input');
+    if (form && input) {
+        const entries = Array.from(document.querySelectorAll<HTMLElement>('.archive [data-slug]'));
+        const status = form.querySelector<HTMLElement>('.result-count');
+        let bodyIndex: Promise<Record<string, string>> | undefined;
+        let searchVersion = 0;
+        input.disabled = false;
+        form.addEventListener('submit', event => event.preventDefault());
+        input.addEventListener('input', async () => {
+            const version = ++searchVersion;
+            const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+            if (terms.length && !bodyIndex) {
+                bodyIndex = fetch(form.dataset.index!)
+                    .then(response => {
+                        if (!response.ok) throw new Error();
+                        return response.json();
+                    })
+                    .catch(() => {
+                        bodyIndex = undefined;
+                        return {};
+                    });
+            }
+            const index = terms.length && bodyIndex ? await bodyIndex : {};
+            if (version !== searchVersion) return;
+            let matches = 0;
+            for (const entry of entries) {
+                const content = `${entry.dataset.filter} ${index[entry.dataset.slug!] ?? ''}`.toLocaleLowerCase();
+                entry.hidden = !terms.every(term => content.includes(term));
+                if (!entry.hidden) matches++;
+            }
+            if (status) status.textContent = terms.length ? `找到 ${matches} 篇` : '';
+        });
+    }
+</script>
+
+<style>
+    .archive { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+    .archive li { padding: 1.05rem 0; border-bottom: 1px solid var(--reader-border); }
+    .archive h2 { margin: .3rem 0; font-size: 1.22rem; }
+    .archive a { color: var(--reader-link); text-underline-offset: .18em; }
+    .archive p { margin: .35rem 0 0; line-height: 1.65; }
+    .archive-search { display: grid; gap: .45rem; margin-block: 1.2rem; }
+    .archive-search input { color: inherit; border: 1px solid var(--reader-border); font: inherit; padding: .45rem .65rem; }
+    .result-count { color: var(--reader-muted); min-height: 1.3em; margin: 0; font-size: .85rem; }
+</style>

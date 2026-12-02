@@ -17,6 +17,7 @@ const canonical = Astro.site ? new URL(withBase(), Astro.site) : undefined;
     <title>{theme.title}</title>
     <link rel="canonical" href={canonical}>
     <link rel="alternate" type="application/rss+xml" title={theme.title} href={withBase("rss.xml")}>
+    <link rel="manifest" href={withBase("manifest.json")}>
     <style is:global>
       body { background: #151310; color: #f5efe5; margin: 0; }
       #webgl { pointer-events: none; }

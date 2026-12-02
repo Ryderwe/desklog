@@ -1,0 +1,56 @@
+desklog-comments {
+    --waline-theme-color: #244775;
+    --waline-active-color: #173465;
+    --waline-border-color: #bdc7d1;
+    --waline-bg-color-light: #f1f3f6;
+    display: block;
+    min-width: 0;
+    margin-block-start: 2.25rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid #bdc7d1;
+    color: #253446;
+}
+.comments-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin-block-end: .6rem;
+}
+.comments-heading h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.comments-heading a {
+    color: #163f88;
+    font-size: .86rem;
+    text-underline-offset: .18em;
+}
+[data-comments-status],
+[data-comments-view] {
+    font-size: .85rem;
+    color: #4b5d70;
+}
+[data-comments-view]:empty { display: none; }
+
+desklog-comments [data-waline] {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+desklog-comments .wl-content pre {
+    max-width: 100%;
+    overflow: auto;
+}
+
+desklog-comments .wl-content img:not(.wl-emoji) {
+    max-width: 100%;
+    height: auto;
+}
+
+@media (max-width: 440px) {
+    desklog-comments .wl-card-item {
+        padding-inline: 0;
+    }
+}

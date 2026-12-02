@@ -1,0 +1,52 @@
+# 友情链接
+# 从旧博客（Astro friendsConfig）完整迁移
+
+- name: Sollin Player
+  url: https://www.223210.xyz/
+  desc: Windows\macOS\Android\iOS 多平台音乐播放器
+  avatar: https://www.223210.xyz/_astro/logo%20(1).DfjmFgdQ_ZhSYhH.webp
+
+- name: 小小安尧
+  url: https://anyaowl.cn/
+  desc: 小小安尧 - 全栈开发者的技术博客，分享 Vue.js、TypeScript、Node.js 全栈开发经验，记录 AI 探索与项目实战。
+  avatar: https://anyaowl.cn/avatar.png
+
+- name: Astro
+  url: https://github.com/withastro/astro
+  desc: The web framework for content-driven websites.
+  avatar: https://avatars.githubusercontent.com/u/44914786?v=4&s=640
+
+- name: Aloys23 Blog
+  url: https://blog.aloys233.top/
+  desc: Drift along
+  avatar: https://cn.cravatar.com/avatar/07eee423b13b6f4ff12d1eca3bfc8ef2?s=512
+
+- name: 女仆论坛
+  url: https://bt.sb/
+  desc: 面向开发者与技术爱好者的交流社区，讨论 Linux、VPS、Docker、AI、编程开发与互联网技术。
+  avatar: https://bt.sb/uploads/site-logo/site-logo-26f7e38b7852710e.png
+
+- name: 雾隐博客
+  url: https://wuyin.dev/
+  desc: 雾隐博客
+  avatar: https://avatars.githubusercontent.com/u/44914786?v=4&s=640
+
+- name: Petrichor's Blog
+  url: https://blog.telyra.top/
+  desc: 在技术与日常之间，随心记录一些独特的想法。
+  avatar: https://blog.telyra.top/avatar.webp
+
+- name: CutieCat's Blog
+  url: https://z6.ci/
+  desc: Οι σημειώσεις μάθησης μιας χαριτωμένης γάτας.
+  avatar: https://z6.ci/wp-content/uploads/2026/08/1787531004-cutiecat.png
+
+- name: Rainpane
+  url: https://rainpane.top/
+  desc: Rainpane的个人博客。
+  avatar: https://qidian-kaishi.oss-cn-beijing.aliyuncs.com/uploads/2026-08-02/8497225c-175f-471e-94df-d7d30bae0f1b.jpg
+
+- name: 朱的小屋
+  url: https://myzwy.qzz.io/
+  desc: 一个温暖的小屋。
+  avatar: https://myzwy.qzz.io/assets/images/avatar.jpg

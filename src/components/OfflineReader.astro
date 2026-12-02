@@ -1,0 +1,10 @@
+---
+import { withBase } from '../lib/paths';
+---
+<script is:inline define:vars={{ worker: withBase('sw.js') }}>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register(worker).catch(() => {});
+        }, { once: true });
+    }
+</script>

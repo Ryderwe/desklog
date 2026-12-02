@@ -1,0 +1,44 @@
+---
+import { staticCommentsUrl } from '../lib/comments';
+import '@waline/client/style';
+import '../styles/comments.css';
+
+interface Props {
+    path?: string;
+    legacyUrl?: string;
+    template?: boolean;
+    title?: string;
+}
+
+const { path, legacyUrl, template = false, title = '评论' } = Astro.props;
+const original = legacyUrl ?? staticCommentsUrl(path);
+---
+
+{template ? (
+    <template id="desklog-comment-template">
+        <desklog-comments>
+            <div class="comments-heading">
+                <h2>{title}</h2>
+                <a data-comments-original target="_blank" rel="noopener noreferrer" hidden>在原站查看 ↗</a>
+            </div>
+            <div data-comments-view></div>
+            <p data-comments-status role="status">正在载入评论…</p>
+            <div data-comments-widget></div>
+        </desklog-comments>
+    </template>
+) : (
+    <desklog-comments id="comments" data-waline-path={path} data-waline-legacy-url={legacyUrl}>
+        <div class="comments-heading">
+            <h2>{title}</h2>
+            <a data-comments-original href={original} target="_blank" rel="noopener noreferrer" hidden={!original}>在原站查看 ↗</a>
+        </div>
+        <div data-comments-view></div>
+        <p data-comments-status role="status" hidden></p>
+        <noscript><p>启用 JavaScript 后可以加载评论。</p></noscript>
+        <div data-comments-widget></div>
+    </desklog-comments>
+)}
+
+<script>
+    import '../scripts/comments';
+</script>

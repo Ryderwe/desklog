@@ -1,9 +1,11 @@
 import { makeIcon } from './icons.js';
 
-const posts = JSON.parse(document.querySelector('#desklog-posts').textContent);
+const allPosts = JSON.parse(document.querySelector('#desklog-posts').textContent);
+const posts = allPosts.filter(post => !post.sample);
 const siteTitle = document.title;
 const desktop = document.querySelector('#desktop');
 const siteName = desktop.getAttribute('aria-label');
+const siteSections = JSON.parse(desktop.dataset.siteSections);
 const windows = document.querySelector('#windows');
 const running = document.querySelector('#running');
 const start = document.querySelector('#start');
@@ -28,11 +30,15 @@ const layouts = {
   about: { name: '关于' + siteName, icon: 'about', left: .16, top: .13, width: .68, height: .66 },
 };
 const applications = new Map();
-const postIndex = new Map(posts.map(post => [post.slug, post]));
+const postIndex = new Map(allPosts.map(post => [post.slug, post]));
+const legacyPostIndex = new Map(posts.filter(post => post.legacySlug).map(post => [post.legacySlug.toLowerCase(), post]));
 const articleBodies = new Map();
 const categoryNames = [...new Set(posts.map(post => post.category))];
+const tagNames = [...new Set(posts.flatMap(post => post.tags ?? []))]
+  .sort((first, second) => first.localeCompare(second, document.documentElement.lang));
 const articleRoute = post => '#article/' + encodeURIComponent(post.slug);
 const categoryRoute = category => '#categories/' + encodeURIComponent(category);
+const tagRoute = tag => '#tags/' + encodeURIComponent(tag);
 const latest = posts[0];
 const latestRoute = latest ? articleRoute(latest) : '#archive';
 let active = null;
@@ -273,37 +279,82 @@ function renderHome() {
         <a href="${latestRoute}">最新文章</a>
         <a href="#archive">文章归档</a>
         <a href="#categories">分类索引</a>
-        <a href="#about">关于这里</a>
+        <a href="#about">站点栏目</a>
       </nav>
     </div>`,
   ];
 }
 
-function renderFiles(group, category) {
-  const listing = category ? posts.filter(post => post.category === category) : posts;
-  const categoryTabs = group === 'categories' ? `
-    <nav class="section-links" aria-label="筛选分类">
-      <a href="#categories"${category ? '' : ' aria-current="page"'}>全部</a>
-      ${categoryNames.map(name => `<a href="${categoryRoute(name)}"${name === category ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('')}
+function renderFiles(group, selected) {
+  const isTagView = group === 'tags';
+  const isFilteredView = group !== 'archive';
+  const listing = selected ? posts.filter(post =>
+    isTagView ? post.tags?.includes(selected) : post.category === selected
+  ) : posts;
+  const filterLabel = isTagView ? '标签' : '分类';
+  const filterNames = isTagView ? tagNames : categoryNames;
+  const filterRoute = isTagView ? tagRoute : categoryRoute;
+  const filters = isFilteredView ? `
+    <nav class="section-links" aria-label="筛选${filterLabel}">
+      <a href="#${group}"${selected ? '' : ' aria-current="page"'}>全部</a>
+      ${filterNames.map(name => `<a href="${filterRoute(name)}"${name === selected ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('')}
     </nav>` : '';
-  const headline = category || (group === 'archive' ? '文章归档' : '分类索引');
+  const headline = selected || (isFilteredView ? filterLabel + '索引' : '文章归档');
   return [
     headline + ' - 文件浏览器',
     `${listing.length} 篇文章`,
     `<div class="pane">
-      <nav aria-label="导航"><a href="#home">${esc(siteName)}</a><a href="#archive">全部文章</a><a href="#categories">分类索引</a></nav>
+      <nav aria-label="导航">
+        <a href="#home">${esc(siteName)}</a>
+        <a href="#archive">全部文章</a>
+        <a href="#categories">分类索引</a>
+        <a href="#tags">标签索引</a>
+      </nav>
       <h1>${esc(headline)}</h1>
-      ${categoryTabs}
-      ${listing.length ? `<div class="file-list">
+      ${filters}
+      ${listing.length ? `<label class="file-search">
+        <span>搜索文章</span>
+        <input type="search" placeholder="标题、摘要、分类或标签" autocomplete="off">
+      </label>
+      <p class="sr-only" data-search-status role="status"></p>
+      <div class="file-list">
         <div class="file-head" aria-hidden="true"><span>名称</span><span>分类</span><span>日期</span></div>
         ${listing.map(post => `<a class="file-row" href="${articleRoute(post)}" title="${esc(post.excerpt)}">
           <span class="file-name"><span data-icon="text" aria-hidden="true"></span><span>${esc(post.title)}<small>${esc(post.file)}</small></span></span>
           <span>${esc(post.category)}</span>
           <time datetime="${esc(post.date)}">${esc(post.date)}</time>
         </a>`).join('')}
-      </div>` : '<p>该分类暂无文章。</p>'}
+      </div>
+      <p class="search-empty" hidden>找不到匹配的文章。</p>` : '<p>暂无文章。</p>'}
     </div>`,
   ];
+}
+
+function searchArchive(body) {
+  const search = body.querySelector('.file-search input');
+  if (!search) return;
+  const rows = [...body.querySelectorAll('.file-row')].map(row => {
+    const slug = decodeURIComponent(row.hash.split('/')[1]);
+    const post = postIndex.get(slug);
+    const searchable = [post.title, post.file, post.excerpt, post.category, ...(post.tags ?? [])];
+    return { row, text: searchable.join(' ').normalize('NFKC').toLocaleLowerCase() };
+  });
+  const empty = body.querySelector('.search-empty');
+  const list = body.querySelector('.file-list');
+  const count = body.querySelector('[data-search-status]');
+  const windowStatus = body.closest('.desk-window').querySelector('.status-text');
+  search.addEventListener('input', () => {
+    const terms = search.value.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/);
+    let visible = 0;
+    for (const { row, text } of rows) {
+      row.hidden = !terms.every(term => text.includes(term));
+      if (!row.hidden) visible++;
+    }
+    empty.hidden = visible > 0;
+    list.hidden = visible === 0;
+    count.textContent = `找到 ${visible} 篇文章`;
+    windowStatus.textContent = `${visible} 篇文章`;
+  });
 }
 
 function renderArticle(post) {
@@ -319,7 +370,11 @@ function renderArticle(post) {
     post.file + ' - 阅读器',
     `${post.minutes} 分钟阅读`,
     `<article class="pane">
-      <nav aria-label="文章导航"><a href="#archive">返回归档</a><a href="${categoryRoute(post.category)}">${esc(post.category)}</a></nav>
+      <nav aria-label="文章导航">
+        <a href="#archive">返回归档</a>
+        <a href="${categoryRoute(post.category)}">${esc(post.category)}</a>
+        ${(post.tags ?? []).map(tag => `<a href="${tagRoute(tag)}" class="article-tag">#${esc(tag)}</a>`).join('')}
+      </nav>
       <h1>${esc(post.title)}</h1>
       <p class="byline"><time datetime="${esc(post.date)}">${esc(post.date)}</time> · ${post.minutes} 分钟阅读</p>
       <section class="log-copy">
@@ -329,8 +384,22 @@ function renderArticle(post) {
           <input type="url" class="share-fallback" aria-label="文章链接" readonly hidden>
         </footer>
       </section>
+      ${post.commentPath ? `<details class="post-comments"><summary>评论</summary></details>` : ''}
     </article>`,
   ];
+}
+
+function mountArticleComments(details, post) {
+  const template = document.querySelector('#desklog-comment-template');
+  if (!details || !template) return;
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.querySelector('desklog-comments')) return;
+    const comments = template.content.cloneNode(true);
+    const widget = comments.querySelector('desklog-comments');
+    widget.dataset.walinePath = post.commentPath;
+    if (post.legacyUrl) widget.dataset.walineLegacyUrl = post.legacyUrl;
+    details.append(comments);
+  });
 }
 
 async function readArticle(post) {
@@ -406,6 +475,9 @@ function renderAbout(isCredits) {
       <h1>关于这里</h1>
       <div class="log-copy">
         <p>${esc(siteName)}是一间存放日常、设计与技术文章的博客。你可以在归档中打开一篇文章，从分类索引里按主题浏览，或从阅读器复制文章链接。</p>
+        <nav class="site-sections" aria-label="站点栏目">
+          ${siteSections.map(({ label, href }) => `<a href="${esc(href)}"${embedded ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(label)}</a>`).join('')}
+        </nav>
         <p><a href="#credits">制作说明</a></p>
       </div>
     </article>`,
@@ -445,12 +517,13 @@ function routeTo(hash, moveFocus) {
   } catch {
     // Invalid hashes display the default view within their route.
   }
-  if (page === 'archive' || page === 'categories') {
-    showPage('files', hash, () => renderFiles(page, value), moveFocus);
+  if (page === 'archive' || page === 'categories' || page === 'tags') {
+    showPage('files', hash, () => renderFiles(page, value), moveFocus, searchArchive);
   } else if (page === 'article') {
-    const post = postIndex.get(value);
+    const post = postIndex.get(value) ?? legacyPostIndex.get(value.toLowerCase());
     showPage('read', hash, () => renderArticle(post), moveFocus, post && (body => {
       void populateArticle(body.querySelector('.post-body'), post);
+      mountArticleComments(body.querySelector('.post-comments'), post);
     }));
   } else if (page === 'about' || page === 'credits') {
     showPage('about', hash, () => renderAbout(page === 'credits'), moveFocus);
@@ -555,7 +628,7 @@ const launchers = [
   ['#archive', 'folder', '文章归档'],
   [latestRoute, 'terminal', '最新文章'],
   ['#categories', 'letter', '分类索引'],
-  ['#about', 'about', '关于这里'],
+  ['#about', 'about', '站点栏目'],
   ['#credits', 'text', '制作说明'],
 ];
 
@@ -599,7 +672,7 @@ desktop.addEventListener('pointerdown', event => {
 desktop.addEventListener('click', event => {
   if (event.target.closest('button, a')) playSound();
   const link = event.target.closest('a[href^="#"]');
-  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!link || link.closest('desklog-comments') || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const article = link.closest('.post-body');
   if (article) {
@@ -643,7 +716,8 @@ desktop.addEventListener('click', async event => {
 });
 
 window.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return;
   if (shutdownSession) {
     finishShutdown();
     return;

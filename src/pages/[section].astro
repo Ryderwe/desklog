@@ -1,0 +1,68 @@
+---
+import ReaderShell from '../components/ReaderShell.astro';
+import Comments from '../components/Comments.astro';
+import { getCollection, render } from 'astro:content';
+import { getPosts } from '../lib/posts';
+import { withBase } from '../lib/paths';
+import { friendsList, moments } from '../lib/site-data';
+import { tagPath } from '../lib/taxonomy';
+import { theme } from '../theme.config';
+
+export async function getStaticPaths() {
+    return (await getCollection('sitePages', page => page.id !== '404')).map(page => ({
+        params: { section: page.id },
+        props: { page },
+    }));
+}
+
+const { page } = Astro.props;
+const section = page.id;
+const { Content } = await render(page);
+const { title } = page.data;
+const tags = section === 'tags' ? [...new Set((await getPosts()).flatMap(post => post.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN')) : [];
+---
+<ReaderShell title={title} path={section + '/'}>
+    <header class="reader-heading"><h1>{title}</h1></header>
+    <div id="post-body"><Content /></div>
+    {section === 'moments' && <ul class="moments">
+        {moments.map(moment => <li>
+            <time class="reader-meta" datetime={moment.date.replace(' ', 'T')}>{moment.date}</time>
+            {moment.text.length > 420 ? <details>
+                <summary>展开这条动态</summary>
+                <p>{moment.text}</p>
+            </details> : <p>{moment.text}</p>}
+            {moment.images?.map(image => <a href={withBase(image)}><img src={withBase(image)} alt="" loading="lazy"></a>)}
+        </li>)}
+    </ul>}
+    {section === 'tags' && <ul class="tag-list">
+        {tags.map(tag => <li><a href={tagPath(tag)}>{tag}</a></li>)}
+    </ul>}
+    {section === 'friends' && <>
+        <ul class="friends">
+            {friendsList.map(friend => <li><a href={friend.url} target="_blank" rel="noopener noreferrer">
+                {friend.avatar && <img src={friend.avatar} alt="" width="44" height="44" loading="lazy">}
+                <span><strong>{friend.name}</strong><small>{friend.desc}</small></span>
+            </a></li>)}
+        </ul>
+        <section>
+            <h2>本站信息</h2>
+            <p><img src={withBase('images/logo.svg')} alt="" width="36" height="36"> {theme.name} · 乐观的个人博客，开发、生活琐事记录</p>
+            <a href="https://blog.leguans.cn/">blog.leguans.cn</a>
+        </section>
+    </>}
+    {(section === 'guestbook' || section === 'friends') && <Comments path={`/${section}/`} />}
+</ReaderShell>
+
+<style>
+    :is(.moments, .friends, .tag-list) { padding: 0; list-style: none; }
+    .moments li { border-bottom: 1px solid var(--reader-border); padding: 1rem 0; }
+    .moments p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+    .moments summary { margin-top: .5em; cursor: pointer; color: var(--reader-link); }
+    .moments img { max-width: 100%; }
+    .friends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+    .friends a { display: flex; align-items: flex-start; gap: .8rem; height: 100%; box-sizing: border-box; padding: .8rem; background: #edf2f4; color: var(--reader-link); text-decoration: none; }
+    .friends img { object-fit: cover; }
+    .friends small { display: block; margin-top: .25em; color: var(--reader-muted); line-height: 1.55; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: .45rem .8rem; }
+    .tag-list a { display: inline-block; padding: .35rem .6rem; color: var(--reader-link); background: #edf2f4; }
+</style>

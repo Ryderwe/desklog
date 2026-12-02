@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import eventBus from '../EventBus';
 import { withBase } from '../../../lib/paths';
+import { theme } from '../../../theme.config';
 
 interface LoadedSource {
     sourceName: string;
@@ -56,7 +57,7 @@ const LoadingScreen: React.FC = () => {
                     <div className="bios-header">
                         <div className="bios-green">
                             <p><b>DESKLOG,</b></p>
-                            <p><b>桌面日志</b></p>
+                            <p><b>{theme.name}</b></p>
                         </div>
                         <div className="bios-header-info">
                             <p>DESKLOG BIOS · V1.0</p>
@@ -97,7 +98,7 @@ const LoadingScreen: React.FC = () => {
             {showingStart && (
                 <div className="bios-popup-container">
                     <section className="bios-popup" aria-labelledby="bios-start-title">
-                        <h1 id="bios-start-title">DESKLOG 桌面日志</h1>
+                        <h1 id="bios-start-title">DESKLOG · {theme.name}</h1>
                         <p className="bios-start-prompt">启动电脑，打开博客 <span className="blinking-cursor" aria-hidden="true" /></p>
                         <button type="button" className="bios-start-button" data-no-scene onClick={start} aria-label="START · 启动电脑">
                             START

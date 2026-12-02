@@ -1,0 +1,12 @@
+---
+import ReaderShell from '../components/ReaderShell.astro';
+import { getEntry, render } from 'astro:content';
+const page = await getEntry('sitePages', '404');
+if (!page) throw new Error('Missing Markdown for the 404 page.');
+const { Content } = await render(page);
+const { title } = page.data;
+---
+<ReaderShell title={title} path="404.html">
+    <header class="reader-heading"><h1>{title}</h1></header>
+    <div id="post-body"><Content /></div>
+</ReaderShell>
