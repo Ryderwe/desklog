@@ -107,6 +107,27 @@ const designs = {
     draw(12, 3, 1, 1, ink);
     draw(12, 12, 1, 1, ink);
   },
+  moon(draw) {
+    draw(1, 3, 11, 10, ink);
+    draw(3, 2, 8, 12, ink);
+    draw(2, 4, 9, 8, '#ffc454');
+    draw(4, 3, 5, 10, '#ffe18c');
+    draw(6, 5, 2, 2, '#c58235');
+    draw(3, 8, 2, 2, '#e5a246');
+    draw(12, 1, 1, 5, '#cef8ff');
+    draw(10, 3, 5, 1, '#cef8ff');
+  },
+  radio(draw) {
+    draw(3, 3, 10, 1, ink);
+    draw(10, 2, 4, 1, ink);
+    draw(1, 5, 14, 9, ink);
+    draw(2, 6, 12, 7, '#ad7997');
+    draw(2, 6, 12, 1, '#eec3d8');
+    draw(3, 8, 5, 4, '#473247');
+    draw(4, 9, 3, 1, '#eec3d8');
+    draw(10, 8, 3, 3, '#faf1c6');
+    draw(11, 9, 1, 1, ink);
+  },
   exit(draw) {
     draw(3, 2, 10, 12, ink);
     draw(4, 3, 8, 9, '#b33d39');

@@ -28,6 +28,8 @@ const sectionLinks = [
   <title>{theme.title}</title>
   <link rel="icon" type="image/png" href={withBase('favicon.png')}>
   <link rel="stylesheet" href={withBase('desktop/desktop.css')}>
+  <link rel="stylesheet" href={withBase('desktop/lunar-game.css')}>
+  <link rel="stylesheet" href={withBase('desktop/pixel-radio.css')}>
   <script is:inline type="module" src={withBase('desktop/desktop.js')}></script>
 </head>
 <body>
@@ -39,6 +41,15 @@ const sectionLinks = [
     <nav class="start-menu raised" id="start-menu" aria-label="开始菜单" hidden>
       <div class="start-rail" aria-hidden="true"><strong>DeskLog</strong> OS</div>
       <div class="start-items">
+        <a class="start-item" href="#lunar-game">
+          <span data-icon="moon" aria-hidden="true"></span> 月面接收站
+        </a>
+        <a class="start-item" href="#radio">
+          <span data-icon="radio" aria-hidden="true"></span> 像素电台
+        </a>
+        <a class="start-item" href="#archive" data-random-post>
+          <span data-icon="folder" aria-hidden="true"></span> 随机翻篇
+        </a>
         <button class="start-item" id="shutdown" type="button">
           <span data-icon="exit" aria-hidden="true"></span> 关机…
         </button>

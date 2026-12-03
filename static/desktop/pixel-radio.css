@@ -1,0 +1,194 @@
+.pixel-radio {
+    --radio-case: #b9b4a7;
+    --radio-rim: #ede8da;
+    --radio-edge: #5d584f;
+    --radio-ink: #302e28;
+    --radio-accent: #8b3b20;
+    --radio-phosphor: #c7ff9d;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: clamp(10px, 4%, 20px);
+    background: var(--radio-case);
+    box-shadow: inset 2px 2px var(--radio-rim), inset -2px -2px var(--radio-edge);
+    color: var(--radio-ink);
+    font: 12px/1.4 Verdana, "PingFang SC", sans-serif;
+}
+
+.pixel-radio-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3px 8px;
+}
+
+.pixel-radio-heading strong {
+    font: 700 20px/1 "Courier Prime", "Courier New", monospace;
+    letter-spacing: .065em;
+}
+
+.pixel-radio-heading > span {
+    color: #504a3e;
+    font-size: 11px;
+}
+
+.pixel-radio-display {
+    min-width: 0;
+    display: grid;
+    gap: 7px;
+    padding: 10px 12px;
+    background: #15271f;
+    border: 2px solid;
+    border-color: #4d4b41 #e2dcc9 #e2dcc9 #4d4b41;
+    box-shadow: inset 0 0 0 2px #0c1812;
+    font-family: "Courier Prime", "Courier New", monospace;
+    color: var(--radio-phosphor);
+}
+
+.pixel-radio-tuning {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: center;
+}
+
+.pixel-radio-tuning strong {
+    font-size: clamp(25px, 6vw, 38px);
+    line-height: 1;
+    letter-spacing: .055em;
+    font-variant-numeric: tabular-nums;
+}
+
+.pixel-radio-tuning small {
+    color: #a8cc9b;
+    font-size: 11px;
+}
+
+.pixel-radio-signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #afd3a0;
+    font-family: Verdana, "PingFang SC", sans-serif;
+    font-size: 10px;
+}
+
+.pixel-radio-signal::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #658067;
+    border: 1px solid #16271d;
+}
+
+.pixel-radio[data-radio-active="true"] .pixel-radio-signal::before {
+    background: var(--radio-phosphor);
+    box-shadow: 0 0 8px #7ec275;
+}
+
+.pixel-radio-display canvas {
+    display: block;
+    width: 100%;
+    height: 78px;
+    image-rendering: pixelated;
+}
+
+.pixel-radio-presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
+    gap: 5px;
+}
+
+.pixel-radio button {
+    min-width: 0;
+    padding: 6px 7px;
+    border: 1px solid var(--radio-edge);
+    background: #ddd8ca;
+    box-shadow: inset 1px 1px var(--radio-rim), inset -1px -1px #8e887b;
+    color: var(--radio-ink);
+    cursor: pointer;
+    text-align: left;
+    white-space: normal;
+}
+
+.pixel-radio button:hover { background: #eee9da; }
+
+.pixel-radio button:active,
+.pixel-radio button[aria-pressed="true"] {
+    background: #ab9d80;
+    box-shadow: inset 1px 1px #70634f, inset -1px -1px #dbd0b8;
+}
+
+.pixel-radio button:focus-visible,
+.pixel-radio input:focus-visible {
+    outline: 2px solid #284983;
+    outline-offset: 1px;
+}
+
+.pixel-radio button:disabled { opacity: .65; cursor: default; }
+
+.pixel-radio-presets strong,
+.pixel-radio-presets span {
+    display: block;
+}
+
+.pixel-radio-presets span {
+    margin-top: 2px;
+    color: #4a4338;
+    font-size: 10px;
+}
+
+.pixel-radio-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+}
+
+.pixel-radio-controls button {
+    min-width: 58px;
+    min-height: 34px;
+    background: #3e5144;
+    border-color: #2b362e;
+    box-shadow: inset 1px 1px #7c907e, inset -1px -1px #27382d;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pixel-radio-controls button:hover {
+    background: #4f6453;
+    color: #fff;
+}
+
+.pixel-radio-controls button:active { background: #283c2d; }
+
+.pixel-radio-volume {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 92px;
+}
+
+.pixel-radio-volume span { white-space: nowrap; }
+
+.pixel-radio-volume input {
+    width: 100%;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--radio-accent);
+    cursor: pointer;
+}
+
+.pixel-radio-controls output {
+    flex: 0 0 4ch;
+    text-align: right;
+    font: 700 12px/1.4 "Courier Prime", "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+}

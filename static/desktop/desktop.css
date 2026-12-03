@@ -370,20 +370,27 @@ button.raised:active, button.raised[aria-pressed="true"], .start-button[aria-exp
   font-size: 23px;
   letter-spacing: -.05em;
 }
-.start-items { display: grid; align-items: end; padding: 3px 2px 2px 0; }
+.start-items { display: flex; flex-direction: column; padding: 3px 2px 2px 0; }
 .start-item {
+  box-sizing: border-box;
+  display: flex;
+  gap: 9px;
+  align-items: center;
   width: 100%;
   min-height: 47px;
   padding: 7px 12px 7px 12px;
   text-decoration: none;
   color: #111;
   border: 0;
-  border-top: 1px solid #87898d;
   background: transparent;
   text-align: left;
 }
+#shutdown { margin-top: auto; border-top: 1px solid #87898d; }
 .start-item .pixel-icon { width: 24px; height: 24px; }
 .start-item:is(.selected, :hover, :focus-visible) { background: var(--navy); color: #fff; }
+
+.landing .leisure-links { margin-top: 1em; }
+.window-body > .utility-loading { padding: 1.1rem; font-family: inherit; }
 
 .shutdown-terminal {
   position: absolute;

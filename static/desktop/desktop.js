@@ -28,6 +28,12 @@ const layouts = {
   files: { name: '文章归档', icon: 'folder', left: .112, top: .071, width: .80, height: .74 },
   read: { name: '阅读器', icon: 'text', left: .135, top: .097, width: .78, height: .77 },
   about: { name: '关于' + siteName, icon: 'about', left: .16, top: .13, width: .68, height: .66 },
+  'lunar-game': { name: '月面接收站', icon: 'moon', left: .22, top: .065, width: .57, height: .81 },
+  radio: { name: '像素电台', icon: 'radio', left: .32, top: .15, width: .55, height: .66 },
+};
+const utilities = {
+  'lunar-game': () => import('./lunar-game.js').then(module => module.mountLunarGame),
+  radio: () => import('./pixel-radio.js').then(module => module.mountPixelRadio),
 };
 const applications = new Map();
 const postIndex = new Map(allPosts.map(post => [post.slug, post]));
@@ -47,6 +53,8 @@ let soundOn = true;
 let audioContext;
 let shortcutSelection;
 let shutdownSession;
+let randomQueue = [];
+let lastRandomPost;
 
 function announce(message) {
   announcement.textContent = message;
@@ -101,6 +109,7 @@ function focusWindow(app) {
 }
 
 function hideWindow(app, state) {
+  if (app.id in utilities) app.body.dispatchEvent(new Event('desklog:hide'));
   app.state = state;
   app.el.hidden = true;
   if (active === app) {
@@ -111,6 +120,12 @@ function hideWindow(app, state) {
     if (front) focusWindow(front);
   }
   if (state === 'closed') {
+    if (app.id in utilities) {
+      app.cleanup?.();
+      app.cleanup = undefined;
+      app.mounting = undefined;
+      app.body.replaceChildren();
+    }
     app.bounds = null;
     app.el.classList.remove('maximized');
     updateMaximizeControl(app);
@@ -126,7 +141,36 @@ function showWindow(app, moveFocus) {
     app.el.classList.add('opening');
   }
   focusWindow(app);
+  if (Object.hasOwn(utilities, app.id)) void mountUtility(app);
   if (moveFocus) app.body.focus({ preventScroll: true });
+}
+
+async function mountUtility(app) {
+  if (app.mounting || app.cleanup) return;
+  const ticket = {};
+  app.mounting = ticket;
+  const status = document.createElement('p');
+  status.className = 'utility-loading';
+  status.setAttribute('role', 'status');
+  status.textContent = '正在启动…';
+  app.body.replaceChildren(status);
+  try {
+    const mount = await utilities[app.id]();
+    if (app.mounting !== ticket || app.state !== 'shown') return;
+    app.body.replaceChildren();
+    app.cleanup = mount(app.body);
+  } catch {
+    if (app.mounting !== ticket || app.state !== 'shown') return;
+    status.textContent = '程序暂时无法启动。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = '重试';
+    retry.addEventListener('click', () => void mountUtility(app), { once: true });
+    status.append(' ', retry);
+    app.body.replaceChildren(status);
+  } finally {
+    if (app.mounting === ticket) app.mounting = undefined;
+  }
 }
 
 function updateMaximizeControl(app) {
@@ -280,6 +324,11 @@ function renderHome() {
         <a href="#archive">文章归档</a>
         <a href="#categories">分类索引</a>
         <a href="#about">站点栏目</a>
+      </nav>
+      <nav class="leisure-links" aria-label="桌面应用">
+        <a href="#lunar-game">月面接收站</a>
+        <a href="#radio">像素电台</a>
+        <a href="#archive" data-random-post>随机翻篇</a>
       </nav>
     </div>`,
   ];
@@ -527,6 +576,10 @@ function routeTo(hash, moveFocus) {
     }));
   } else if (page === 'about' || page === 'credits') {
     showPage('about', hash, () => renderAbout(page === 'credits'), moveFocus);
+  } else if (Object.hasOwn(utilities, page)) {
+    const app = applications.get(page) ?? makeWindow(page);
+    showWindow(app, moveFocus);
+    if (!embedded) document.title = app.layout.name + ' · ' + siteName;
   } else {
     showPage('home', '#home', renderHome, moveFocus);
   }
@@ -537,6 +590,19 @@ function navigate(route) {
   routeTo(route, true);
 }
 
+function readRandomPost() {
+  if (!posts.length) return navigate('#archive');
+  const openSlug = applications.get('read')?.body.querySelector('[data-share]')?.dataset.share;
+  if (!randomQueue.length) randomQueue = [...posts];
+  const choices = randomQueue.filter(post => post.slug !== openSlug && post !== lastRandomPost);
+  const different = choices.length ? choices : randomQueue.filter(post => post.slug !== openSlug);
+  const pool = different.length ? different : randomQueue;
+  const post = pool[Math.floor(Math.random() * pool.length)];
+  randomQueue.splice(randomQueue.indexOf(post), 1);
+  lastRandomPost = post;
+  navigate(articleRoute(post));
+}
+
 function locationRoute() {
   const slug = new URLSearchParams(location.search).get('post');
   return location.hash || (slug ? articleRoute({ slug }) : '');
@@ -545,11 +611,16 @@ function locationRoute() {
 function toggleMenu(open, restoreFocus = false) {
   start.setAttribute('aria-expanded', String(open));
   startMenu.hidden = !open;
-  if (open) shutdown.focus({ preventScroll: true });
+  if (open) startMenu.querySelector('.start-item').focus({ preventScroll: true });
   else if (restoreFocus) start.focus({ preventScroll: true });
 }
 
 function activateExit() {
+  for (const app of applications.values()) {
+    if (Object.hasOwn(utilities, app.id) && app.state === 'shown') {
+      app.body.dispatchEvent(new Event('desklog:hide'));
+    }
+  }
   if (embedded) sendToParent('desklog:exit');
   else location.assign('../');
 }
@@ -630,6 +701,8 @@ const launchers = [
   ['#categories', 'letter', '分类索引'],
   ['#about', 'about', '站点栏目'],
   ['#credits', 'text', '制作说明'],
+  ['#lunar-game', 'moon', '月面接收站'],
+  ['#radio', 'radio', '像素电台'],
 ];
 
 for (const [route, icon, label] of launchers) {
@@ -656,9 +729,14 @@ shutdown.addEventListener('click', startShutdown);
 terminalSkip.addEventListener('click', () => finishShutdown());
 terminalPower.hidden = !embedded;
 terminalPower.addEventListener('click', () => finishShutdown(true));
-volume.addEventListener('click', () => {
-  soundOn = !soundOn;
+function setSound(enabled) {
+  if (soundOn === enabled) return;
+  soundOn = enabled;
   volume.setAttribute('aria-pressed', String(soundOn));
+  document.dispatchEvent(new CustomEvent('desklog:mute', { detail: !soundOn }));
+}
+volume.addEventListener('click', () => {
+  setSound(!soundOn);
   sendToParent('desklog:sound', { enabled: soundOn });
   announce(soundOn ? '已开启桌面提示音' : '已静音');
 });
@@ -687,6 +765,10 @@ desktop.addEventListener('click', event => {
     return;
   }
   toggleMenu(false);
+  if (link.hasAttribute('data-random-post')) {
+    readRandomPost();
+    return;
+  }
   const keyboardOrTouch = event.detail === 0 || event.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches;
   if (link.classList.contains('shortcut') && !keyboardOrTouch && event.detail === 1) {
     shortcutSelection?.classList.remove('selected');
@@ -734,8 +816,7 @@ window.addEventListener('message', event => {
   if (!embedded || event.origin !== location.origin || event.source !== window.parent) return;
   if (event.data?.type === 'desklog:open' && typeof event.data.route === 'string') navigate(event.data.route);
   if (event.data?.type === 'desklog:sound' && typeof event.data.enabled === 'boolean') {
-    soundOn = event.data.enabled;
-    volume.setAttribute('aria-pressed', String(soundOn));
+    setSound(event.data.enabled);
   }
 });
 if (embedded) {
