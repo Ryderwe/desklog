@@ -156,6 +156,9 @@ export default class MonitorScreen extends EventEmitter {
             this.muted = muted;
             syncSound();
         });
+        UIEventBus.on('leftMonitor', () => {
+            iframe.contentWindow?.postMessage({ type: 'desklog:screen-exit' }, location.origin);
+        });
         window.addEventListener('message', (event) => {
             if (event.origin !== location.origin || event.source !== iframe.contentWindow) return;
             const input = event.data;

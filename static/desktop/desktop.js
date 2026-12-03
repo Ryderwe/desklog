@@ -615,12 +615,16 @@ function toggleMenu(open, restoreFocus = false) {
   else if (restoreFocus) start.focus({ preventScroll: true });
 }
 
-function activateExit() {
+function pauseUtilities() {
   for (const app of applications.values()) {
     if (Object.hasOwn(utilities, app.id) && app.state === 'shown') {
       app.body.dispatchEvent(new Event('desklog:hide'));
     }
   }
+}
+
+function activateExit() {
+  pauseUtilities();
   if (embedded) sendToParent('desklog:exit');
   else location.assign('../');
 }
@@ -653,6 +657,7 @@ async function startShutdown() {
   await pause(300);
   if (shutdownSession !== current) return;
   toggleMenu(false);
+  pauseUtilities();
   desktop.classList.add('powered-off');
   announce('正在重新启动桌面');
   await pause(reduceMotion ? 130 : 760);
@@ -815,6 +820,7 @@ window.addEventListener('hashchange', () => routeTo(locationRoute(), true));
 window.addEventListener('message', event => {
   if (!embedded || event.origin !== location.origin || event.source !== window.parent) return;
   if (event.data?.type === 'desklog:open' && typeof event.data.route === 'string') navigate(event.data.route);
+  if (event.data?.type === 'desklog:screen-exit') pauseUtilities();
   if (event.data?.type === 'desklog:sound' && typeof event.data.enabled === 'boolean') {
     setSound(event.data.enabled);
   }
