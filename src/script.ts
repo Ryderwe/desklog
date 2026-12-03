@@ -11,6 +11,9 @@ function showFallback() {
 }
 
 try {
+    for (const video of document.querySelectorAll<HTMLVideoElement>('[data-video-src]')) {
+        if (video.dataset.videoSrc) video.src = video.dataset.videoSrc;
+    }
     const app = new Application();
     app.resources.on('loaderror', showFallback);
     app.renderer.instance.domElement.addEventListener(

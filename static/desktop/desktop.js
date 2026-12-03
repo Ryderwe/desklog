@@ -6,6 +6,7 @@ const siteTitle = document.title;
 const desktop = document.querySelector('#desktop');
 const siteName = desktop.getAttribute('aria-label');
 const siteSections = JSON.parse(desktop.dataset.siteSections);
+const plainArchive = desktop.dataset.plainArchive;
 const windows = document.querySelector('#windows');
 const running = document.querySelector('#running');
 const start = document.querySelector('#start');
@@ -21,6 +22,7 @@ const clock = document.querySelector('#clock');
 const announcement = document.querySelector('#announcement');
 const template = document.querySelector('#window-template');
 const embedded = window.parent !== window && new URLSearchParams(location.search).has('embedded');
+const narrowScreen = matchMedia('(max-width: 660px)');
 desktop.classList.toggle('embedded', embedded);
 
 const layouts = {
@@ -91,10 +93,12 @@ function iconLabel(name, label) {
 }
 
 function updateTasks() {
+  const mobile = !embedded && narrowScreen.matches;
   for (const app of applications.values()) {
     app.task.hidden = app.state === 'closed';
     app.task.setAttribute('aria-pressed', String(app === active));
     app.el.classList.toggle('active', app === active);
+    app.el.inert = mobile && app !== active;
   }
 }
 
@@ -205,7 +209,7 @@ function applyBounds(app) {
 
 function recognizeDrag(app, grip, resize) {
   grip.addEventListener('pointerdown', event => {
-    const mobile = !embedded && matchMedia('(max-width: 660px)').matches;
+    const mobile = !embedded && narrowScreen.matches;
     const isControl = event.target.closest('button');
     if (event.button !== 0 || isControl || mobile || app.el.classList.contains('maximized')) return;
     grip.setPointerCapture(event.pointerId);
@@ -330,6 +334,7 @@ function renderHome() {
         <a href="#radio">像素电台</a>
         <a href="#archive" data-random-post>随机翻篇</a>
       </nav>
+      <a class="mobile-only plain-reading-link" href="${esc(plainArchive)}">普通文章归档 ↗</a>
     </div>`,
   ];
 }
@@ -352,25 +357,31 @@ function renderFiles(group, selected) {
   return [
     headline + ' - 文件浏览器',
     `${listing.length} 篇文章`,
-    `<div class="pane">
-      <nav aria-label="导航">
+    `<div class="pane archive-pane">
+      <nav class="archive-nav" aria-label="归档导航">
         <a href="#home">${esc(siteName)}</a>
-        <a href="#archive">全部文章</a>
-        <a href="#categories">分类索引</a>
-        <a href="#tags">标签索引</a>
+        <a href="#archive"${group === 'archive' ? ' aria-current="page"' : ''}>全部文章</a>
+        <a href="#categories"${group === 'categories' ? ' aria-current="page"' : ''}>分类索引</a>
+        <a href="#tags"${group === 'tags' ? ' aria-current="page"' : ''}>标签索引</a>
       </nav>
-      <h1>${esc(headline)}</h1>
+      <div class="archive-heading">
+        <h1>${esc(headline)}</h1>
+        <a class="mobile-only plain-reading-link" href="${esc(plainArchive)}">普通归档 ↗</a>
+      </div>
       ${filters}
-      ${listing.length ? `<label class="file-search">
-        <span>搜索文章</span>
-        <input type="search" placeholder="标题、摘要、分类或标签" autocomplete="off">
-      </label>
-      <p class="sr-only" data-search-status role="status"></p>
+      ${listing.length ? `<div class="archive-search">
+        <label class="file-search">
+          <span>搜索文章</span>
+          <input type="search" enterkeyhint="search" placeholder="标题、摘要、分类或标签" autocomplete="off">
+        </label>
+        <button class="raised mobile-only clear-search" type="button" hidden>清除</button>
+      </div>
+      <p class="archive-count sr-only" data-search-status role="status">${listing.length} 篇文章</p>
       <div class="file-list">
         <div class="file-head" aria-hidden="true"><span>名称</span><span>分类</span><span>日期</span></div>
         ${listing.map(post => `<a class="file-row" href="${articleRoute(post)}" title="${esc(post.excerpt)}">
           <span class="file-name"><span data-icon="text" aria-hidden="true"></span><span>${esc(post.title)}<small>${esc(post.file)}</small></span></span>
-          <span>${esc(post.category)}</span>
+          <span class="file-category">${esc(post.category)}</span>
           <time datetime="${esc(post.date)}">${esc(post.date)}</time>
         </a>`).join('')}
       </div>
@@ -391,6 +402,7 @@ function searchArchive(body) {
   const empty = body.querySelector('.search-empty');
   const list = body.querySelector('.file-list');
   const count = body.querySelector('[data-search-status]');
+  const clear = body.querySelector('.clear-search');
   const windowStatus = body.closest('.desk-window').querySelector('.status-text');
   search.addEventListener('input', () => {
     const terms = search.value.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/);
@@ -401,8 +413,14 @@ function searchArchive(body) {
     }
     empty.hidden = visible > 0;
     list.hidden = visible === 0;
-    count.textContent = `找到 ${visible} 篇文章`;
+    clear.hidden = !search.value;
+    count.textContent = search.value.trim() ? `找到 ${visible} 篇文章` : `${visible} 篇文章`;
     windowStatus.textContent = `${visible} 篇文章`;
+  });
+  clear.addEventListener('click', () => {
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    search.focus();
   });
 }
 
@@ -418,9 +436,10 @@ function renderArticle(post) {
   return [
     post.file + ' - 阅读器',
     `${post.minutes} 分钟阅读`,
-    `<article class="pane">
-      <nav aria-label="文章导航">
-        <a href="#archive">返回归档</a>
+    `<article class="pane article-pane">
+      <nav class="reader-nav" aria-label="文章导航">
+        <a href="#archive" data-archive-back>返回归档</a>
+        <a class="mobile-only plain-reading-link" href="${esc(post.permalink)}">普通阅读 ↗</a>
         <a href="${categoryRoute(post.category)}">${esc(post.category)}</a>
         ${(post.tags ?? []).map(tag => `<a href="${tagRoute(tag)}" class="article-tag">#${esc(tag)}</a>`).join('')}
       </nav>
@@ -568,6 +587,7 @@ function routeTo(hash, moveFocus) {
   }
   if (page === 'archive' || page === 'categories' || page === 'tags') {
     showPage('files', hash, () => renderFiles(page, value), moveFocus, searchArchive);
+    if (!embedded && narrowScreen.matches) restoreArchivePosition(hash);
   } else if (page === 'article') {
     const post = postIndex.get(value) ?? legacyPostIndex.get(value.toLowerCase());
     showPage('read', hash, () => renderArticle(post), moveFocus, post && (body => {
@@ -585,8 +605,30 @@ function routeTo(hash, moveFocus) {
   }
 }
 
+function restoreArchivePosition(route) {
+  const saved = history.state?.archivePosition;
+  if (!saved || saved.route !== route) return;
+  const body = applications.get('files').body;
+  const search = body.querySelector('.file-search input');
+  if (search && search.value !== saved.query) {
+    search.value = saved.query;
+    search.dispatchEvent(new Event('input'));
+  }
+  body.scrollTop = saved.scroll;
+}
+
 function navigate(route) {
-  if (location.hash !== route) history.pushState(null, '', route);
+  if (location.hash !== route) {
+    let destination = null;
+    if (!embedded && narrowScreen.matches && active?.id === 'files' && active.route === locationRoute()) {
+      const query = active.body.querySelector('.file-search input')?.value ?? '';
+      const archivePosition = { route: active.route, query, scroll: active.body.scrollTop };
+      history.replaceState({ ...history.state, archivePosition }, '');
+      if (route.startsWith('#article/')) destination = { openedFromArchive: true };
+    }
+    history.pushState(destination, '', route);
+  }
+  if (!embedded && narrowScreen.matches) window.getSelection()?.removeAllRanges();
   routeTo(route, true);
 }
 
@@ -770,6 +812,10 @@ desktop.addEventListener('click', event => {
     return;
   }
   toggleMenu(false);
+  if (link.hasAttribute('data-archive-back') && !embedded && narrowScreen.matches && history.state?.openedFromArchive) {
+    history.back();
+    return;
+  }
   if (link.hasAttribute('data-random-post')) {
     readRandomPost();
     return;
@@ -816,6 +862,7 @@ window.addEventListener('keydown', event => {
   activateExit();
 });
 window.addEventListener('resize', () => applications.forEach(applyBounds));
+narrowScreen.addEventListener('change', updateTasks);
 window.addEventListener('hashchange', () => routeTo(locationRoute(), true));
 window.addEventListener('message', event => {
   if (!embedded || event.origin !== location.origin || event.source !== window.parent) return;

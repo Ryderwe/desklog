@@ -1,13 +1,17 @@
 ---
 import { theme } from '../theme.config';
 import { withBase } from '../lib/paths';
+import { getPosts } from '../lib/posts';
+import '../styles/mobile-home.css';
+
 const canonical = Astro.site ? new URL(withBase(), Astro.site) : undefined;
+const latest = (await getPosts()).slice(0, 4);
 ---
 <!doctype html>
 <html lang={theme.language}>
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#151310">
     <meta name="description" content={theme.description}>
     <meta property="og:type" content="website">
@@ -18,8 +22,19 @@ const canonical = Astro.site ? new URL(withBase(), Astro.site) : undefined;
     <link rel="canonical" href={canonical}>
     <link rel="alternate" type="application/rss+xml" title={theme.title} href={withBase("rss.xml")}>
     <link rel="manifest" href={withBase("manifest.json")}>
+    <script is:inline>
+      const readingDevice = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-width: 950px)');
+      const selectedView = new URLSearchParams(location.search).get('view');
+      if (selectedView === '3d' || (selectedView !== 'read' && !readingDevice.matches)) {
+        document.documentElement.dataset.homeView = 'scene';
+      }
+    </script>
     <style is:global>
-      body { background: #151310; color: #f5efe5; margin: 0; }
+      body { margin: 0; }
+      .scene-home { display: none; }
+      [data-home-view="scene"] body { background: #151310; color: #f5efe5; }
+      [data-home-view="scene"] .scene-home { display: block; }
+      [data-home-view="scene"] .mobile-home { display: none; }
       #webgl { pointer-events: none; }
       #css { cursor: pointer; }
       #ui-app, #ui { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
@@ -34,21 +49,63 @@ const canonical = Astro.site ? new URL(withBase(), Astro.site) : undefined;
     </style>
   </head>
   <body>
-    <div id="css"></div>
-    <div id="webgl"></div>
-    <div id="overlay"></div>
-    <div id="ui-interactive"></div>
-    <div id="ui"></div>
-    <section id="bootstrap" class="bootstrap" aria-label={theme.name + "入口"}>
-      <strong>{theme.brand} / {theme.name}</strong>
-      <p id="bootstrap-status" role="status">正在启动电脑…</p>
-      <noscript>启用 JavaScript 可以进入 3D 桌面。</noscript>
-      <a href={withBase("posts/")}>直接阅读博客</a>
-    </section>
-    <div id="monitor-videos" aria-hidden="true">
-      <video id="video-1" muted loop autoplay playsinline width="0" height="0" src={withBase("textures/monitor/video/base-static.mp4")}></video>
-      <video id="video-2" muted loop autoplay playsinline width="0" height="0" src={withBase("textures/monitor/video/static-texture-layer.mp4")}></video>
+    <main class="mobile-home">
+      <header class="mobile-home-header">
+        <img src={withBase('images/avatar.webp')} width="48" height="48" alt="" loading="lazy">
+        <div>
+          <h1>{theme.name}</h1>
+          <p>Leguan 的技术与生活博客</p>
+        </div>
+      </header>
+      <nav class="mobile-home-menu" aria-label="博客导航">
+        <a href={withBase('posts/')} class="mobile-home-primary">文章归档 <span aria-hidden="true">↗</span></a>
+        <a href={withBase('moments/')}>朋友圈</a>
+        <a href={withBase('guestbook/')}>留言板</a>
+      </nav>
+      <section aria-labelledby="mobile-latest">
+        <div class="mobile-home-section">
+          <h2 id="mobile-latest">最近更新</h2>
+          <a href={withBase('posts/')}>全部文章 <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="mobile-home-posts">
+          {latest.map((post, index) => <li>
+            <a href={post.permalink}>
+              <span class="mobile-home-meta"><time datetime={post.date}>{post.date}</time><span>{post.minutes} 分钟阅读</span></span>
+              <h3>{post.title}</h3>
+              {index === 0 && <p>{post.excerpt}</p>}
+            </a>
+          </li>)}
+        </ul>
+      </section>
+      <footer class="mobile-home-footer">
+        <a href={withBase('desktop/')}>复古桌面</a>
+        <a href={withBase('?view=3d')}>进入 3D 场景</a>
+        <a href={withBase('about/')}>关于</a>
+      </footer>
+    </main>
+    <div class="scene-home">
+      <div id="css"></div>
+      <div id="webgl"></div>
+      <div id="overlay"></div>
+      <div id="ui-interactive"></div>
+      <div id="ui"></div>
+      <section id="bootstrap" class="bootstrap" aria-label={theme.name + "入口"}>
+        <strong>{theme.brand} / {theme.name}</strong>
+        <p id="bootstrap-status" role="status">正在启动电脑…</p>
+        <a href={withBase("posts/")}>直接阅读博客</a>
+      </section>
+      <div id="monitor-videos" aria-hidden="true">
+        <video id="video-1" muted loop autoplay playsinline width="0" height="0" data-video-src={withBase("textures/monitor/video/base-static.mp4")}></video>
+        <video id="video-2" muted loop autoplay playsinline width="0" height="0" data-video-src={withBase("textures/monitor/video/static-texture-layer.mp4")}></video>
+      </div>
     </div>
-    <script>import "../script";</script>
+    <script>
+      if (document.documentElement.dataset.homeView === 'scene') {
+        void import('../script').catch(() => {
+          const status = document.querySelector('#bootstrap-status');
+          if (status) status.textContent = '3D 场景无法启动，仍可直接阅读博客。';
+        });
+      }
+    </script>
   </body>
 </html>

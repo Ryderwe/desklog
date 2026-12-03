@@ -9,7 +9,7 @@ const { posts, summaries = false, searchable = false } = Astro.props as {
 ---
 {searchable && <form class="archive-search" role="search" data-index={withBase('search.json')}>
     <label for="post-search">搜索文章</label>
-    <input id="post-search" type="search" placeholder="标题、标签或正文" autocomplete="off" disabled>
+    <input id="post-search" type="search" placeholder="标题、标签或正文" autocomplete="off" enterkeyhint="search" disabled>
     <p class="result-count" role="status"></p>
 </form>}
 {posts.length ? (
@@ -73,4 +73,14 @@ const { posts, summaries = false, searchable = false } = Astro.props as {
     .archive-search { display: grid; gap: .45rem; margin-block: 1.2rem; }
     .archive-search input { color: inherit; border: 1px solid var(--reader-border); font: inherit; padding: .45rem .65rem; }
     .result-count { color: var(--reader-muted); min-height: 1.3em; margin: 0; font-size: .85rem; }
+    @media (max-width: 36rem) {
+        .archive { margin-block-start: .25rem; }
+        .archive li { padding-block: .85rem; }
+        .archive h2 { margin-block: .1rem; font-size: 1.2rem; line-height: 1.4; }
+        .archive h2 a { display: flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
+        .archive p { margin-block-start: .2rem; color: var(--reader-muted); overflow-wrap: anywhere; }
+        .archive-search { margin-block: .9rem .55rem; }
+        .archive-search input { box-sizing: border-box; min-width: 0; min-height: 2.75rem; font-size: 1rem; }
+        .result-count:empty { min-height: 0; }
+    }
 </style>

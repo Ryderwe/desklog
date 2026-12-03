@@ -31,7 +31,7 @@ const desktop = `${withBase('desktop/')}?post=${encodeURIComponent(post.slug)}`;
 <html lang={theme.language}>
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#183461">
         <title>{title}</title>
         <meta name="description" content={post.excerpt}>
@@ -53,10 +53,10 @@ const desktop = `${withBase('desktop/')}?post=${encodeURIComponent(post.slug)}`;
             <div class="reader-titlebar">
                 <a href={withBase('')} aria-label={`${theme.title}首页`}>{theme.brand} <span>{theme.name}</span></a>
             </div>
-            <nav class="reader-toolbar" aria-label="文章导航">
+            <nav class="reader-toolbar reader-toolbar--post" aria-label="文章导航">
                 <a href={withBase('posts/')}><span aria-hidden="true">←</span> 文章档案</a>
                 <a href={withBase('guestbook/')}>留言板</a>
-                <a href={desktop}>在博客桌面打开 <span aria-hidden="true">↗</span></a>
+                <a href={desktop}><span class="desktop-link-full">在博客桌面打开</span><span class="desktop-link-short">桌面模式</span><span aria-hidden="true">↗</span></a>
             </nav>
             <article class="reader-article">
                 <header class="reader-heading">
@@ -105,6 +105,35 @@ const desktop = `${withBase('desktop/')}?post=${encodeURIComponent(post.slug)}`;
     .reader-toc .nested-heading { margin-inline-start: 1.25em; }
     .article-actions { align-items: center; margin-block: 1.6rem; font-size: .9rem; }
     .copy-article { font: inherit; cursor: pointer; }
+    .desktop-link-short { display: none; }
+    @media (max-width: 36rem) {
+        .desktop-link-full { display: none; }
+        .desktop-link-short { display: inline; }
+        .post-tags { gap: .25rem .6rem; }
+        .post-tags a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.75rem;
+        }
+        .reader-toc { padding: .35rem .8rem; }
+        .reader-toc summary { padding-block: .75rem; }
+        .reader-toc ul, .article-related ul { padding-inline-start: 1.25rem; }
+        .reader-toc a, .article-related a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.75rem;
+            line-height: 1.45;
+        }
+        .reader-toc li, .article-related li { margin-block: .12rem; }
+        .article-actions { gap: .4rem .65rem; }
+        .article-actions :is(a, button) {
+            display: inline-flex;
+            align-items: center;
+            box-sizing: border-box;
+            min-height: 2.75rem;
+            padding-inline: .5rem;
+        }
+    }
 </style>
 
 <script>
